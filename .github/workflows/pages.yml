@@ -1,5 +1,8 @@
-name: Deploy Pages (manual)
+name: Deploy Pages
+# Every push to main is checked (lint, format, types, tests, build) and, if green, published to GitHub Pages.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

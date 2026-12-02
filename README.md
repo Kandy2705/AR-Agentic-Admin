@@ -97,9 +97,16 @@ Kiến trúc được đối chiếu với báo cáo trong [docs/ARCHITECTURE.md
 
 `dist/` là site tĩnh. Hash routing và đường dẫn tương đối (`base: './'`) giúp site chạy được dưới sub-path của GitHub Pages mà không cần rewrite rule.
 
-1. Vào **Settings → Pages**, chọn **GitHub Actions**.
-2. Có thể đặt biến repository `ADMIN_API_BASE_URL`.
-3. Thêm origin của frontend vào `Cors__AllowedOrigins__N` trên Azure. Với Pages, origin là `https://kandy2705.github.io`.
-4. Chạy **Actions → Deploy Pages (manual)** trên nhánh `main`.
+Site được deploy tự động lên GitHub Pages tại https://kandy2705.github.io/AR-Agentic-Admin/:
+
+- Mỗi lần push lên `main`, workflow **Deploy Pages** chạy `npm run check` (lint, format, typecheck, test, build) rồi mới publish `dist/`. Nếu bước kiểm tra lỗi thì site giữ bản cũ.
+- Pull request và các nhánh khác chỉ chạy kiểm tra (workflow **Check Admin Portal**), không deploy.
+- Có thể chạy lại bằng tay: **Actions → Deploy Pages → Run workflow** trên nhánh `main`.
+
+Cấu hình một lần (đã làm):
+
+1. **Settings → Pages → Source: GitHub Actions**.
+2. Origin `https://kandy2705.github.io` có trong `Cors__AllowedOrigins__0` trên Azure (workflow deploy của Backend tự đặt giá trị này).
+3. Có thể đặt biến repository `ADMIN_API_BASE_URL` để trỏ sang Backend khác.
 
 Mỗi lần đổi địa chỉ API phải build lại để cập nhật cả cấu hình lẫn CSP.

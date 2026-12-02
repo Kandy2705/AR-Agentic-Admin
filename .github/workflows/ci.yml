@@ -1,7 +1,8 @@
 name: Check Admin Portal
+# main is checked by the Deploy Pages workflow before it publishes; this one covers PRs and other branches.
 on:
   push:
-    branches: [main]
+    branches-ignore: [main]
   pull_request:
 permissions:
   contents: read
