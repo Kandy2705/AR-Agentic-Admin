@@ -17,9 +17,11 @@ import { useLocalTable } from '@/hooks/useLocalTable';
 import { useI18n } from '@/i18n/context';
 import { datedFilename, downloadCsv } from '@/lib/csv';
 import { idOf, newest } from '@/lib/utils';
-import type { Question } from '@/types/api';
+import { QUESTION_STATUSES, type Question, type QuestionStatus } from '@/types/api';
 import { useCategories, useDeleteQuestion, useQuestions } from './api';
 import { QuestionDialog } from './dialogs';
+import { QuestionStatusBadge } from './QuestionStatusBadge';
+import { statusLabel, statusOf } from './schema';
 
 const searchFields = (q: Question) => [q.content, q.name, q.email];
 
@@ -27,12 +29,27 @@ export default function QuestionsPage() {
   const { t, formatDate } = useI18n();
   const [params, setParams] = useSearchParams();
   const categoryId = params.get('category') ?? '';
+  const statusParam = params.get('status');
+  const statusFilter = QUESTION_STATUSES.find((s) => s === statusParam) ?? '';
   const categories = useCategories();
   const questions = useQuestions(categoryId);
   const sorted = useMemo(
-    () => (questions.data ? newest(questions.data, (q) => q.createDate) : undefined),
-    [questions.data],
+    () =>
+      questions.data
+        ? newest(
+            questions.data.filter((q) => !statusFilter || statusOf(q) === statusFilter),
+            (q) => q.createDate,
+          )
+        : undefined,
+    [questions.data, statusFilter],
   );
+  /** Keeps the other filter when one changes. */
+  const setFilter = (key: 'category' | 'status', value: string) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next);
+  };
   const table = useLocalTable(sorted, searchFields);
   const remove = useDeleteQuestion();
   const runConfirmed = useConfirmedAction();
@@ -48,6 +65,7 @@ export default function QuestionsPage() {
       { header: t('Name'), value: (q) => q.name },
       { header: t('Email'), value: (q) => q.email },
       { header: t('Category'), value: (q) => categoryName(q.categoryId) },
+      { header: t('Status'), value: (q) => t(statusLabel[statusOf(q)]) },
       { header: t('Created'), value: (q) => q.createDate },
     ]);
 
@@ -78,6 +96,10 @@ export default function QuestionsPage() {
     {
       header: t('Category'),
       cell: (q) => <Badge tone="brand">{categoryName(q.categoryId)}</Badge>,
+    },
+    {
+      header: t('Status'),
+      cell: (q) => <QuestionStatusBadge status={statusOf(q)} />,
     },
     {
       header: t('Created'),
@@ -150,9 +172,7 @@ export default function QuestionsPage() {
             <Select
               value={categoryId}
               disabled={!categories.data}
-              onChange={(event) =>
-                setParams(event.target.value ? { category: event.target.value } : {})
-              }
+              onChange={(event) => setFilter('category', event.target.value)}
             >
               <option value="">{t('All categories')}</option>
               {categories.data
@@ -162,6 +182,20 @@ export default function QuestionsPage() {
                     {category.name || category.id}
                   </option>
                 ))}
+            </Select>
+          </label>
+          <label className="w-full sm:w-48">
+            <span className="sr-only">{t('Status')}</span>
+            <Select
+              value={statusFilter}
+              onChange={(event) => setFilter('status', event.target.value)}
+            >
+              <option value="">{t('All statuses')}</option>
+              {QUESTION_STATUSES.map((status: QuestionStatus) => (
+                <option key={status} value={status}>
+                  {t(statusLabel[status])}
+                </option>
+              ))}
             </Select>
           </label>
         </div>

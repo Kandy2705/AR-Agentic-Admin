@@ -85,4 +85,53 @@ describe('Admin portal', () => {
       await screen.findByRole('heading', { level: 1, name: 'Buildings' }, { timeout: 5000 }),
     ).toBeInTheDocument();
   });
+  it("updates a question's processing status and note", async () => {
+    const user = await signIn();
+    window.location.hash = '#/questions/q-2';
+    const status = await screen.findByLabelText('Processing status', {}, { timeout: 5000 });
+    await user.selectOptions(status, 'Resolved');
+    await user.type(screen.getByLabelText('Note'), 'Answered by email');
+    await user.click(screen.getByRole('button', { name: 'Save status' }));
+    await screen.findByText('Saved successfully.');
+    expect(state.requests).toContainEqual(
+      expect.objectContaining({
+        method: 'PUT',
+        path: '/contacts/questions/q-2/status',
+        body: { status: 'Resolved', note: 'Answered by email' },
+      }),
+    );
+    expect(state.questions.find((q) => q.id === 'q-2')?.status).toBe('Resolved');
+  });
+
+  it('filters questions by processing status', async () => {
+    const user = await signIn();
+    await user.click(screen.getByRole('link', { name: 'Questions' }));
+    await screen.findByText('How do I reset my password?', {}, { timeout: 5000 });
+    await user.selectOptions(screen.getByLabelText('Status'), 'InProgress');
+    await waitFor(() =>
+      expect(screen.queryByText('How do I reset my password?')).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText('Where is the B9 laboratory?')).toBeInTheDocument();
+  });
+
+  it('deletes several categories together and reports categories still in use', async () => {
+    const user = await signIn();
+    await user.click(screen.getByRole('link', { name: 'Categories' }));
+    await user.click(await screen.findByLabelText('Select Old topic', {}, { timeout: 5000 }));
+    await user.click(screen.getByLabelText('Select Campus navigation'));
+    await user.click(screen.getByRole('button', { name: 'Delete categories' }));
+    let dialog = await screen.findByRole('dialog', { name: /Delete 2 categories\?/ });
+    await user.click(within(dialog).getByRole('button', { name: 'Delete categories' }));
+    expect(
+      await screen.findByText(/đang được câu hỏi sử dụng: Campus navigation/),
+    ).toBeInTheDocument();
+    expect(state.categories).toHaveLength(3);
+
+    await user.click(screen.getByLabelText('Select Campus navigation'));
+    await user.click(screen.getByRole('button', { name: 'Delete categories' }));
+    dialog = await screen.findByRole('dialog', { name: /Delete category\?/ });
+    await user.click(within(dialog).getByRole('button', { name: 'Delete categories' }));
+    await screen.findByText('Delete successful.');
+    expect(state.categories.map((c) => c.id)).toEqual(['c-1', 'c-2']);
+  });
 });

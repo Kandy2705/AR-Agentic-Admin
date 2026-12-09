@@ -116,8 +116,15 @@ export function createMockState(): MockState {
       },
     ],
     categories: [
-      { id: 'c-1', name: 'Campus navigation' },
-      { id: 'c-2', name: 'Account support' },
+      {
+        id: 'c-1',
+        name: 'Campus navigation',
+        description: 'Buildings, rooms and directions',
+        displayOrder: 1,
+        isActive: true,
+      },
+      { id: 'c-2', name: 'Account support', description: null, displayOrder: 2, isActive: true },
+      { id: 'c-3', name: 'Old topic', description: null, displayOrder: 3, isActive: false },
     ],
     questions: [
       {
@@ -128,6 +135,8 @@ export function createMockState(): MockState {
         createDate: '2026-09-01T10:00:00Z',
         categoryId: 'c-1',
         userId: 'user-1',
+        status: 'InProgress',
+        note: null,
       },
       {
         id: 'q-2',
@@ -137,6 +146,8 @@ export function createMockState(): MockState {
         createDate: '2026-09-03T08:30:00Z',
         categoryId: 'c-2',
         userId: 'user-2',
+        status: 'Pending',
+        note: null,
       },
     ],
     answers: [],
@@ -282,6 +293,34 @@ export function createMockFetch(state: MockState): typeof fetch {
     }
     if (seg[0] === 'contacts' && seg[1] === 'questions' && seg[2] === 'categories') {
       return json(state.questions.filter((q) => q.categoryId === seg[3]));
+    }
+    if (path === '/contacts/categories/bulk-delete' && method === 'POST') {
+      const ids: string[] = body.ids ?? [];
+      const missing = ids.find((id) => !state.categories.some((c) => c.id === id));
+      if (missing) return json(null, 404, `Không tìm thấy danh mục với ID: ${missing}`);
+      const used = state.categories.filter(
+        (c) => ids.includes(c.id ?? '') && state.questions.some((q) => q.categoryId === c.id),
+      );
+      if (used.length)
+        return json(
+          null,
+          409,
+          `Không thể xóa vì danh mục đang được câu hỏi sử dụng: ${used.map((c) => c.name).join(', ')}.`,
+        );
+      state.categories = state.categories.filter((c) => !ids.includes(c.id ?? ''));
+      return json(ids.length);
+    }
+    if (
+      seg[0] === 'contacts' &&
+      seg[1] === 'questions' &&
+      seg[3] === 'status' &&
+      method === 'PUT'
+    ) {
+      const question = state.questions.find((q) => q.id === seg[2]);
+      if (!question) return json(null, 404, 'Not found');
+      question.status = body.status;
+      question.note = body.note || null;
+      return json(question);
     }
     if (seg[0] === 'contacts' && seg[1] === 'questions' && seg[3] === 'answers') {
       return json(state.answers.filter((a) => a.questionId === seg[2]));

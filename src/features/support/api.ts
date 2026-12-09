@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/services/query-keys';
 import { answersService, categoriesService, questionsService } from '@/services/support.service';
-import type { AnswerInput, QuestionInput } from '@/types/api';
+import type { AnswerInput, CategoryInput, QuestionInput, QuestionStatusInput } from '@/types/api';
 
 // ---- Categories ---------------------------------------------------------------
 
@@ -24,16 +24,17 @@ function useInvalidate() {
 export function useSaveCategory() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: ({ id, name }: { id?: string; name: string }) =>
-      id ? categoriesService.update(id, name) : categoriesService.create(name),
+    mutationFn: ({ id, body }: { id?: string; body: CategoryInput }) =>
+      id ? categoriesService.update(id, body) : categoriesService.create(body),
     onSuccess: () => invalidate(queryKeys.categories.all),
   });
 }
 
-export function useDeleteCategory() {
+/** Deletes one or several categories at once (nothing is deleted if one is still in use). */
+export function useDeleteCategories() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: categoriesService.remove,
+    mutationFn: categoriesService.removeMany,
     onSuccess: () => invalidate(queryKeys.categories.all, ['questions', 'list']),
   });
 }
@@ -60,6 +61,14 @@ export function useSaveQuestion() {
   return useMutation({
     mutationFn: ({ id, body }: { id?: string; body: QuestionInput }) =>
       id ? questionsService.update(id, body) : questionsService.create(body),
+    onSuccess: () => invalidate(queryKeys.questions.all),
+  });
+}
+
+export function useUpdateQuestionStatus(id: string) {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (body: QuestionStatusInput) => questionsService.updateStatus(id, body),
     onSuccess: () => invalidate(queryKeys.questions.all),
   });
 }

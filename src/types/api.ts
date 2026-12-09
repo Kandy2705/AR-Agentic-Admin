@@ -58,6 +58,29 @@ export interface Room {
 export interface Category {
   id: string | null;
   name: string | null;
+  description: string | null;
+  /** Smaller numbers are listed first. */
+  displayOrder: number;
+  /** Inactive categories stay on old questions but cannot receive new ones. */
+  isActive: boolean;
+}
+
+export interface CategoryInput {
+  name: string;
+  description: string;
+  displayOrder: number;
+  isActive: boolean;
+}
+
+/** Processing status of a support question, set by staff. */
+export type QuestionStatus = 'Pending' | 'InProgress' | 'Resolved';
+
+export const QUESTION_STATUSES: readonly QuestionStatus[] = ['Pending', 'InProgress', 'Resolved'];
+
+export interface QuestionStatusInput {
+  status: QuestionStatus;
+  /** Internal note; an empty string clears it. */
+  note: string;
 }
 
 export interface Question {
@@ -68,6 +91,9 @@ export interface Question {
   createDate: string | null;
   categoryId: string | null;
   userId: string | null;
+  /** Missing only on rows from an older backend; treat as Pending. */
+  status?: QuestionStatus | null;
+  note?: string | null;
 }
 
 export interface Answer {

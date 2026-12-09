@@ -8,29 +8,31 @@ Every JSON response uses `{ success, data, message, errorCode }`. `ApiClient` un
 
 Admin lists use `{ items, page, pageSize, totalItems, totalPages }` **inside `data`**. Zero is a valid count. `isActive=false` must stay in the query string.
 
-| Feature            | Method and path (after `/api/v1`)                                         | Request/details                                                                      |
-| ------------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Login              | POST `/users/login`                                                       | `email`, `password`; read `accessToken`, `expiresAt`                                 |
-| Session/profile    | GET `/users/me`                                                           | Verify `id`, `role === 'Admin'`, `isActive === true`                                 |
-| Profile update     | PUT `/users/update-customer`                                              | `name`, `phone`, `birthday`, `gender`; never role/email                              |
-| OTP                | POST `/users/request-password-change`                                     | `email`                                                                              |
-| Password           | POST `/users/change-password`                                             | `email`, `oldPassword`, `newPassword`, `otpCode`                                     |
-| Dashboard          | GET `/admin/dashboard/summary`                                            | Nine counters; no fabricated trends                                                  |
-| User list          | GET `/admin/users`                                                        | `page`, `pageSize`, `search`, `role`, `isActive`                                     |
-| User detail/update | GET/PUT `/admin/users/{id}`                                               | Update allows name/phone/birthday/gender/role; no email                              |
-| User status        | PATCH `/admin/users/{id}/status`                                          | `{ isActive: boolean }`                                                              |
-| Buildings          | GET/POST `/buildings`, GET/PUT/DELETE `/buildings/{id}`                   | Create includes current Admin `userId`; update excludes it                           |
-| Floors             | GET/POST `/buildings/{id}/floors`, PUT/DELETE `/floors/{id}`              | `floorNumber`, `name`, `floorPlanUrl`, `sourceUrl`, `verified`                       |
-| Rooms              | GET/POST `/floors/{id}/rooms`, PUT/DELETE `/rooms/{id}`                   | `roomCode`, `name`, `description`, `roomType`, `localX/Y/Z`, `sourceUrl`, `verified` |
-| Categories         | GET/POST `/contacts/categories`, PUT/DELETE `/contacts/categories/{id}`   | `{ name }`                                                                           |
-| Questions          | GET/POST `/contacts/questions`, GET/PUT/DELETE `/contacts/questions/{id}` | `content`, `name`, `email`, `categoryId`, `createDate`, `userId`                     |
-| Category filter    | GET `/contacts/questions/categories/{id}`                                 | Real backend filter path, not a query parameter                                      |
-| Question answers   | GET `/contacts/questions/{id}/answers`                                    | Answers for one question                                                             |
-| Answers            | POST `/contacts/answers`, PUT/DELETE `/contacts/answers/{id}`             | `content`, **`createdDate`**, `questionId`, `userId`                                 |
-| Chat histories     | GET `/admin/chat/histories`                                               | `page`, `pageSize`, `userId`, `fromDate`, `toDate`                                   |
-| Messages           | GET `/chat/chatboxes/history/{historyId}`                                 | Messages for one conversation                                                        |
-| Delete history     | DELETE `/chat/histories/{id}`                                             | Deletes the conversation and its messages                                            |
-| Delete message     | DELETE `/chat/chatboxes/{id}`                                             | Requires explicit confirmation                                                       |
+| Feature            | Method and path (after `/api/v1`)                                         | Request/details                                                                             |
+| ------------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Login              | POST `/users/login`                                                       | `email`, `password`; read `accessToken`, `expiresAt`                                        |
+| Session/profile    | GET `/users/me`                                                           | Verify `id`, `role === 'Admin'`, `isActive === true`                                        |
+| Profile update     | PUT `/users/update-customer`                                              | `name`, `phone`, `birthday`, `gender`; never role/email                                     |
+| OTP                | POST `/users/request-password-change`                                     | `email`                                                                                     |
+| Password           | POST `/users/change-password`                                             | `email`, `oldPassword`, `newPassword`, `otpCode`                                            |
+| Dashboard          | GET `/admin/dashboard/summary`                                            | Nine counters; no fabricated trends                                                         |
+| User list          | GET `/admin/users`                                                        | `page`, `pageSize`, `search`, `role`, `isActive`                                            |
+| User detail/update | GET/PUT `/admin/users/{id}`                                               | Update allows name/phone/birthday/gender/role; no email                                     |
+| User status        | PATCH `/admin/users/{id}/status`                                          | `{ isActive: boolean }`                                                                     |
+| Buildings          | GET/POST `/buildings`, GET/PUT/DELETE `/buildings/{id}`                   | Create includes current Admin `userId`; update excludes it                                  |
+| Floors             | GET/POST `/buildings/{id}/floors`, PUT/DELETE `/floors/{id}`              | `floorNumber`, `name`, `floorPlanUrl`, `sourceUrl`, `verified`                              |
+| Rooms              | GET/POST `/floors/{id}/rooms`, PUT/DELETE `/rooms/{id}`                   | `roomCode`, `name`, `description`, `roomType`, `localX/Y/Z`, `sourceUrl`, `verified`        |
+| Categories         | GET/POST `/contacts/categories`, PUT/DELETE `/contacts/categories/{id}`   | `name`, `description`, `displayOrder`, `isActive`; list sorted by `displayOrder`, name      |
+| Delete categories  | POST `/contacts/categories/bulk-delete`                                   | `{ ids: string[] }`; 409 and nothing deleted if a question still uses one                   |
+| Questions          | GET/POST `/contacts/questions`, GET/PUT/DELETE `/contacts/questions/{id}` | `content`, `name`, `email`, `categoryId`, `createDate`, `userId`                            |
+| Question status    | PUT `/contacts/questions/{id}/status`                                     | `{ status, note }`; status is `Pending`, `InProgress` or `Resolved`; empty `note` clears it |
+| Category filter    | GET `/contacts/questions/categories/{id}`                                 | Real backend filter path, not a query parameter                                             |
+| Question answers   | GET `/contacts/questions/{id}/answers`                                    | Answers for one question                                                                    |
+| Answers            | POST `/contacts/answers`, PUT/DELETE `/contacts/answers/{id}`             | `content`, **`createdDate`**, `questionId`, `userId`                                        |
+| Chat histories     | GET `/admin/chat/histories`                                               | `page`, `pageSize`, `userId`, `fromDate`, `toDate`                                          |
+| Messages           | GET `/chat/chatboxes/history/{historyId}`                                 | Messages for one conversation                                                               |
+| Delete history     | DELETE `/chat/histories/{id}`                                             | Deletes the conversation and its messages                                                   |
+| Delete message     | DELETE `/chat/chatboxes/{id}`                                             | Requires explicit confirmation                                                              |
 
 ## Naming differences
 
@@ -50,4 +52,4 @@ The frontend blocks an admin from disabling their own account or changing their 
 
 Users and chat histories use server pagination (20 per page) and backend filters. Buildings, categories and questions are returned as plain arrays, so search and pagination for them happen in the browser. Add a paginated endpoint before these modules grow large.
 
-No APIs were invented for: creating or hard-deleting users, image upload, question workflow status, access statistics, error logs, user feedback, or refresh tokens. See `docs/ARCHITECTURE.md` §2.
+No APIs were invented for: creating or hard-deleting users, image upload, access statistics, error logs, user feedback, or refresh tokens. See `docs/ARCHITECTURE.md` §2.

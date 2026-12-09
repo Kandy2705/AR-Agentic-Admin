@@ -178,10 +178,6 @@ export const vi: Record<string, string> = {
   'Delete category?': 'Xóa danh mục?',
   Category: 'Danh mục',
   Uncategorized: 'Chưa phân loại',
-  'Existing references may prevent deletion.':
-    'Dữ liệu liên quan có thể khiến thao tác xóa bị từ chối.',
-  '{count} questions use this category; the server may reject the deletion.':
-    '{count} câu hỏi đang dùng danh mục này; máy chủ có thể từ chối thao tác xóa.',
   'Review student questions and manage their answers.':
     'Xem câu hỏi của sinh viên và quản lý câu trả lời.',
   'Add question': 'Thêm câu hỏi',
@@ -196,8 +192,29 @@ export const vi: Record<string, string> = {
   'Author ID': 'ID người trả lời',
   'No answers yet': 'Chưa có trả lời',
   'Write the first answer to this question.': 'Viết câu trả lời đầu tiên cho câu hỏi này.',
-  'The backend does not expose a workflow status for questions. No status is inferred or written by this portal.':
-    'Backend chưa có trạng thái xử lý câu hỏi. Giao diện không tự suy ra hay lưu trạng thái.',
+  'Not processed': 'Chưa xử lý',
+  Processing: 'Đang xử lý',
+  Processed: 'Đã xử lý',
+  'Processing status': 'Trạng thái xử lý',
+  Note: 'Ghi chú',
+  'Only support staff see the note.': 'Ghi chú chỉ nhân viên hỗ trợ xem được.',
+  'Save status': 'Lưu trạng thái',
+  'Display order': 'Thứ tự hiển thị',
+  Order: 'Thứ tự',
+  'Smaller numbers are shown first.': 'Số nhỏ hơn được hiển thị trước.',
+  'Display order must be a whole number from 0.': 'Thứ tự hiển thị phải là số nguyên từ 0 trở lên.',
+  'In use (shown when students pick a category)': 'Đang sử dụng (hiện khi sinh viên chọn danh mục)',
+  'In use': 'Đang sử dụng',
+  'Not in use': 'Ngừng sử dụng',
+  Select: 'Chọn',
+  'Select {name}': 'Chọn {name}',
+  '{count} selected': 'Đã chọn {count}',
+  'Clear selection': 'Bỏ chọn',
+  'Delete categories': 'Xóa danh mục',
+  'Delete {count} categories?': 'Xóa {count} danh mục?',
+  '{count} questions use the selected categories, so the server will refuse.':
+    '{count} câu hỏi đang dùng các danh mục đã chọn nên hệ thống sẽ từ chối xóa.',
+  'Delete successful.': 'Xóa thành công.',
 
   // Chats
   'Review conversations across the campus platform.': 'Tra cứu các cuộc trò chuyện trên hệ thống.',

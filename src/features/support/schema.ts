@@ -1,10 +1,61 @@
 import { z } from 'zod';
-import type { Answer, AnswerInput, Question, QuestionInput, User } from '@/types/api';
+import {
+  QUESTION_STATUSES,
+  type Answer,
+  type AnswerInput,
+  type Category,
+  type CategoryInput,
+  type Question,
+  type QuestionInput,
+  type QuestionStatus,
+  type User,
+} from '@/types/api';
 
 export const categorySchema = z.object({
   name: z.string().trim().min(1, 'Name is required.').max(200),
+  description: z.string().trim().max(1000),
+  /** Kept as text in the form; must be a whole number ≥ 0. */
+  displayOrder: z
+    .string()
+    .trim()
+    .regex(/^\d{1,6}$/, 'Display order must be a whole number from 0.'),
+  isActive: z.boolean(),
 });
 export type CategoryValues = z.infer<typeof categorySchema>;
+
+export const toCategoryForm = (
+  category: Category | undefined,
+  nextOrder: number,
+): CategoryValues => ({
+  name: category?.name ?? '',
+  description: category?.description ?? '',
+  displayOrder: String(category?.displayOrder ?? nextOrder),
+  isActive: category?.isActive ?? true,
+});
+
+export const toCategoryInput = (values: CategoryValues): CategoryInput => ({
+  name: values.name.trim(),
+  description: values.description.trim(),
+  displayOrder: Number(values.displayOrder),
+  isActive: values.isActive,
+});
+
+/** English keys for the three processing statuses (translated by `t`). */
+export const statusLabel: Record<QuestionStatus, string> = {
+  Pending: 'Not processed',
+  InProgress: 'Processing',
+  Resolved: 'Processed',
+};
+
+/** Rows from an older backend have no status yet. */
+export const statusOf = (question: Pick<Question, 'status'>): QuestionStatus =>
+  question.status && QUESTION_STATUSES.includes(question.status) ? question.status : 'Pending';
+
+export const questionStatusSchema = z.object({
+  status: z.enum(['Pending', 'InProgress', 'Resolved']),
+  note: z.string().trim().max(2000),
+});
+export type QuestionStatusValues = z.infer<typeof questionStatusSchema>;
 
 export const questionSchema = z.object({
   content: z.string().trim().min(1, 'Content is required.').max(20000),
