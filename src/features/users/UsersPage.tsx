@@ -98,7 +98,7 @@ export default function UsersPage() {
       header: t('Name'),
       cell: (user) => (
         <div className="flex items-center gap-3">
-          <Avatar name={user.name} />
+          <Avatar name={user.name} src={user.avatarUrl} />
           <div className="min-w-0">
             {user.id ? (
               <Link

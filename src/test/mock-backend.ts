@@ -55,6 +55,7 @@ export function createMockState(): MockState {
       gender: '',
       role: i % 9 === 0 ? 'Employee' : 'Customer',
       isActive: i % 7 !== 3,
+      avatarUrl: i === 0 ? 'https://storage.example.test/avatars/user-1.jpg?token=t' : null,
     })),
     buildings: [
       {

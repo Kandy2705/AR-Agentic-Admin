@@ -42,7 +42,7 @@ export default function ProfilePage() {
             <CardHeader title={t('Account')} />
             <CardBody className="space-y-6">
               <div className="flex flex-wrap items-center gap-4">
-                <Avatar name={user.name} size="lg" />
+                <Avatar name={user.name} src={user.avatarUrl} size="lg" />
                 <div className="min-w-0 flex-1">
                   <h2 className="truncate text-xl font-semibold">{user.name || '—'}</h2>
                   <p className="truncate text-muted">{user.email || '—'}</p>

@@ -39,7 +39,7 @@ export function Topbar({ title, menuExpanded, onToggleMenu }: TopbarProps) {
           to="/profile"
           className="flex items-center gap-2.5 rounded-xl py-1 pr-2 pl-1 hover:bg-brand-50"
         >
-          <Avatar name={user.name} />
+          <Avatar name={user.name} src={user.avatarUrl} />
           <span className="hidden leading-tight md:block">
             <strong className="block max-w-40 truncate text-[13px] font-semibold">
               {user.name || 'Admin'}

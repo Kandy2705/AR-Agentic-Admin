@@ -15,6 +15,8 @@ export interface User {
   gender: string | null;
   role: Role | null;
   isActive: boolean;
+  /** Signed link to the profile picture (valid one day); null or absent without one. */
+  avatarUrl?: string | null;
 }
 
 export interface LoginResponse {

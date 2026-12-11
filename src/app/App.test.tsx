@@ -62,6 +62,21 @@ describe('Admin portal', () => {
     );
   });
 
+  it('shows the profile picture the API returns, and initials without one', async () => {
+    const user = await signIn();
+    await user.click(screen.getByRole('link', { name: 'Users' }));
+    const withPicture = (
+      await screen.findByRole('link', { name: 'Student 1' }, { timeout: 5000 })
+    ).closest('tr')!;
+    expect(withPicture.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://storage.example.test/avatars/user-1.jpg?token=t',
+    );
+    const without = screen.getByRole('link', { name: 'Student 2' }).closest('tr')!;
+    expect(without.querySelector('img')).toBeNull();
+    expect(within(without).getByText('S2')).toBeInTheDocument();
+  });
+
   it('asks for confirmation before deleting and calls the API', async () => {
     const user = await signIn();
     await user.click(screen.getByRole('link', { name: 'Buildings' }));
