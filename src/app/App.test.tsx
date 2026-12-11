@@ -106,8 +106,9 @@ describe('Admin portal', () => {
   it('filters questions by processing status', async () => {
     const user = await signIn();
     await user.click(screen.getByRole('link', { name: 'Questions' }));
+    const status = await screen.findByLabelText('Status', {}, { timeout: 5000 });
     await screen.findByText('How do I reset my password?', {}, { timeout: 5000 });
-    await user.selectOptions(screen.getByLabelText('Status'), 'InProgress');
+    await user.selectOptions(status, 'InProgress');
     await waitFor(() =>
       expect(screen.queryByText('How do I reset my password?')).not.toBeInTheDocument(),
     );
