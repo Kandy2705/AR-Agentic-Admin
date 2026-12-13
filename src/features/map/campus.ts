@@ -9,20 +9,18 @@ export interface Campus {
 }
 
 /**
- * HCMUT campuses. CS1 centre is the middle of the Lý Thường Kiệt campus on OpenStreetMap;
- * CS2 is an approximate centre of the Dĩ An campus — admins refine positions on the map.
+ * Where maps open before the campus list has loaded: the middle of the Lý Thường Kiệt campus.
+ * The quick-jump buttons above each map come from the "Cơ sở" page (API), not from this file.
  */
-export const CAMPUSES: Campus[] = [
-  {
-    id: 'cs1',
-    label: 'Campus 1 · Ly Thuong Kiet',
-    center: { lat: 10.7731, lng: 106.6598 },
-    zoom: 17,
-  },
-  { id: 'cs2', label: 'Campus 2 · Di An', center: { lat: 10.8805, lng: 106.8053 }, zoom: 16 },
-];
+export const DEFAULT_CAMPUS: Campus = {
+  id: 'default',
+  label: 'Campus 1 · Ly Thuong Kiet',
+  center: { lat: 10.7731, lng: 106.6598 },
+  zoom: 17,
+};
 
-export const DEFAULT_CAMPUS = CAMPUSES[0];
+/** Zoom used when jumping to a campus' origin point. */
+export const CAMPUS_JUMP_ZOOM = 17;
 
 /**
  * Base layers — all key-free. Tiles are requested with the page origin as Referer because

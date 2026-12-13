@@ -7,7 +7,8 @@ import { LayersControl, MapContainer, TileLayer, useMap } from 'react-leaflet';
 import { useI18n } from '@/i18n/context';
 import { cn } from '@/lib/cn';
 import type { LatLng } from '@/lib/geo';
-import { CAMPUSES, DEFAULT_CAMPUS, TILE_LAYERS } from './campus';
+import { useCampuses } from '@/features/campuses/api';
+import { CAMPUS_JUMP_ZOOM, DEFAULT_CAMPUS, TILE_LAYERS } from './campus';
 
 /** Keeps Leaflet's size in sync with its container (dialogs, collapsible sidebar, resize). */
 function AutoResize() {
@@ -36,7 +37,8 @@ interface BaseMapProps {
 }
 
 /**
- * Leaflet map with street/satellite layers and quick jumps to the HCMUT campuses.
+ * Leaflet map with street/satellite layers and a quick-jump button per campus of the "Cơ sở" page
+ * (to its origin point), so the buttons always match the campus list.
  * `isolate` keeps Leaflet's z-indexes from covering the app's sticky header and sidebar.
  */
 export function BaseMap({
@@ -49,6 +51,7 @@ export function BaseMap({
 }: BaseMapProps) {
   const { t } = useI18n();
   const [map, setMap] = useState<L.Map | null>(null);
+  const campuses = useCampuses();
 
   useEffect(() => {
     if (map) onReady?.(map);
@@ -57,15 +60,17 @@ export function BaseMap({
   return (
     <div className="isolate flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        {CAMPUSES.map((campus) => (
+        {(campuses.data ?? []).map((campus) => (
           <button
             key={campus.id}
             type="button"
-            onClick={() => map?.flyTo([campus.center.lat, campus.center.lng], campus.zoom)}
+            onClick={() =>
+              map?.flyTo([campus.originLatitude, campus.originLongitude], CAMPUS_JUMP_ZOOM)
+            }
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-xs font-medium text-ink hover:border-brand-200 hover:bg-brand-50"
           >
             <LocateFixed className="size-3.5 text-brand-500" aria-hidden />
-            {t(campus.label)}
+            {campus.name}
           </button>
         ))}
         {toolbar}

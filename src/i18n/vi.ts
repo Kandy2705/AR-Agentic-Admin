@@ -366,7 +366,6 @@ export const vi: Record<string, string> = {
   Satellite: 'Vệ tinh',
   'Street map (Esri)': 'Bản đồ (Esri)',
   'Campus 1 · Ly Thuong Kiet': 'Cơ sở 1 · Lý Thường Kiệt',
-  'Campus 2 · Di An': 'Cơ sở 2 · Dĩ An',
   'Drop pin': 'Ghim điểm',
   'Draw area': 'Khoanh vùng',
   'My location': 'Vị trí của tôi',
