@@ -108,5 +108,6 @@ Cấu hình một lần (đã làm):
 1. **Settings → Pages → Source: GitHub Actions**.
 2. Origin `https://kandy2705.github.io` có trong `Cors__AllowedOrigins__0` trên Azure (workflow deploy của Backend tự đặt giá trị này).
 3. Có thể đặt biến repository `ADMIN_API_BASE_URL` để trỏ sang Backend khác.
+4. Ảnh đại diện người dùng là link ký từ Supabase Storage; CSP `img-src` cho phép origin `ADMIN_STORAGE_ORIGIN` (mặc định project Supabase hiện tại). Đổi project Supabase thì đặt lại biến này.
 
 Mỗi lần đổi địa chỉ API phải build lại để cập nhật cả cấu hình lẫn CSP.

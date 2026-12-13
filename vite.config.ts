@@ -5,6 +5,8 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 const DEFAULT_API = 'https://ar-agentic-bscygtc7gdf7b4ga.southeastasia-01.azurewebsites.net';
+/** Supabase project whose Storage serves the signed profile-picture links the API returns (`avatarUrl`). */
+const DEFAULT_STORAGE_ORIGIN = 'https://lhmwbucmavlmxdcprcqs.supabase.co';
 /** In `npm run dev` the browser talks to this same-origin prefix and Vite proxies it (no CORS needed). */
 const DEV_PROXY_PREFIX = '/__backend';
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
@@ -38,14 +40,25 @@ function parseApiTarget(raw: string): ApiTarget {
   };
 }
 
+/** The image origin allowed for profile pictures; must be a bare HTTPS origin. */
+function parseStorageOrigin(raw: string): string {
+  const url = new URL(raw);
+  if (url.protocol !== 'https:' || url.origin !== raw.replace(/\/$/, '')) {
+    throw new Error(
+      'ADMIN_STORAGE_ORIGIN must be an HTTPS origin such as https://<project>.supabase.co.',
+    );
+  }
+  return url.origin;
+}
+
 /** Adds a restrictive Content-Security-Policy to the production HTML only (dev needs inline HMR scripts). */
-function contentSecurityPolicy(connectSrc: string): Plugin {
+function contentSecurityPolicy(connectSrc: string, storageOrigin: string): Plugin {
   const policy = [
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self'",
-    // Map tiles: OpenStreetMap and Esri (street + World Imagery satellite).
-    "img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com",
+    // Map tiles (OpenStreetMap, Esri street + World Imagery satellite) and users' profile pictures (Supabase Storage).
+    `img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com ${storageOrigin}`,
     // Address search: OpenStreetMap Nominatim.
     `connect-src ${connectSrc} https://nominatim.openstreetmap.org`,
     "font-src 'self'",
@@ -70,11 +83,14 @@ export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), 'ADMIN_');
   const raw = (process.env.ADMIN_API_BASE_URL || env.ADMIN_API_BASE_URL || DEFAULT_API).trim();
   const target = parseApiTarget(raw);
+  const storageOrigin = parseStorageOrigin(
+    (process.env.ADMIN_STORAGE_ORIGIN || env.ADMIN_STORAGE_ORIGIN || DEFAULT_STORAGE_ORIGIN).trim(),
+  );
   const useDevProxy = command === 'serve' && mode === 'development' && target.origin !== null;
 
   return {
     base: './',
-    plugins: [react(), tailwindcss(), contentSecurityPolicy(target.connectSrc)],
+    plugins: [react(), tailwindcss(), contentSecurityPolicy(target.connectSrc, storageOrigin)],
     define: {
       __ADMIN_API_BASE__: JSON.stringify(useDevProxy ? DEV_PROXY_PREFIX : target.base),
     },
