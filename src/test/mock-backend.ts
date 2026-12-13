@@ -4,8 +4,10 @@
  */
 import type {
   Building,
+  Campus,
   Category,
   Chatbox,
+  Entrance,
   Floor,
   History,
   Question,
@@ -16,7 +18,9 @@ import type {
 export interface MockState {
   admin: User;
   users: User[];
+  campuses: Omit<Campus, 'buildingCount'>[];
   buildings: Building[];
+  entrances: Entrance[];
   floors: Floor[];
   rooms: Room[];
   categories: Category[];
@@ -57,6 +61,26 @@ export function createMockState(): MockState {
       isActive: i % 7 !== 3,
       avatarUrl: i === 0 ? 'https://storage.example.test/avatars/user-1.jpg?token=t' : null,
     })),
+    campuses: [
+      {
+        id: 'cs-1',
+        name: 'Campus 1',
+        address: '268 Ly Thuong Kiet, District 10',
+        originLatitude: 10.7731,
+        originLongitude: 106.6598,
+        originAltitude: 5,
+        radiusMeters: 400,
+      },
+      {
+        id: 'cs-2',
+        name: 'Campus 2',
+        address: 'Di An, Binh Duong',
+        originLatitude: 10.8805,
+        originLongitude: 106.8053,
+        originAltitude: null,
+        radiusMeters: null,
+      },
+    ],
     buildings: [
       {
         id: 'b-1',
@@ -64,9 +88,44 @@ export function createMockState(): MockState {
         content: 'Computer Science building',
         latitude: 10.773479,
         longitude: 106.660469,
+        campusId: 'cs-1',
       },
-      { id: 'b-2', name: 'A4', content: 'Library', latitude: 10.7726, longitude: 106.6594 },
-      { id: 'b-3', name: 'C6', content: 'Lecture hall', latitude: null, longitude: null },
+      {
+        id: 'b-2',
+        name: 'A4',
+        content: 'Library',
+        latitude: 10.7726,
+        longitude: 106.6594,
+        campusId: 'cs-1',
+      },
+      {
+        id: 'b-3',
+        name: 'C6',
+        content: 'Lecture hall',
+        latitude: null,
+        longitude: null,
+        campusId: null,
+      },
+    ],
+    entrances: [
+      {
+        id: 'e-1',
+        buildingId: 'b-1',
+        name: 'Main gate',
+        latitude: 10.77341,
+        longitude: 106.66052,
+        isPrimary: true,
+        sortOrder: 0,
+      },
+      {
+        id: 'e-2',
+        buildingId: 'b-1',
+        name: 'Side gate',
+        latitude: 10.77355,
+        longitude: 106.66035,
+        isPrimary: false,
+        sortOrder: 1,
+      },
     ],
     floors: [
       {
@@ -265,6 +324,82 @@ export function createMockFetch(state: MockState): typeof fetch {
       state.histories = state.histories.filter((h) => h.id !== seg[2]);
       return json(true);
     }
+    const campusView = (campus: MockState['campuses'][number]): Campus => ({
+      ...campus,
+      buildingCount: state.buildings.filter((b) => b.campusId === campus.id).length,
+    });
+    const buildingView = (building: Building): Building => ({
+      ...building,
+      campusName: state.campuses.find((c) => c.id === building.campusId)?.name ?? null,
+    });
+    /** Server rule: only one primary entrance per building. */
+    const clearPrimary = (buildingId: string | null, keepId: string | null) => {
+      for (const entrance of state.entrances) {
+        if (entrance.buildingId === buildingId && entrance.id !== keepId) {
+          entrance.isPrimary = false;
+        }
+      }
+    };
+
+    if (seg[0] === 'campuses') {
+      const id = seg[1] ? decodeURIComponent(seg[1]) : '';
+      const campus = state.campuses.find((c) => c.id === id);
+      if (!id && method === 'GET') return json(state.campuses.map(campusView));
+      if (!id && method === 'POST') {
+        const record = {
+          address: null,
+          originAltitude: null,
+          radiusMeters: null,
+          ...body,
+          id: `cs-${++seq}`,
+        };
+        state.campuses.push(record);
+        return json(campusView(record));
+      }
+      if (!campus) return json(null, 404, 'Not found');
+      if (method === 'PUT') Object.assign(campus, body);
+      if (method === 'DELETE') {
+        if (state.buildings.some((b) => b.campusId === id)) {
+          return json(null, 409, 'Campus is still used by buildings.');
+        }
+        state.campuses = state.campuses.filter((c) => c.id !== id);
+        return json(true);
+      }
+      return json(campusView(campus));
+    }
+    if (seg[0] === 'buildings' && seg[2] === 'entrances') {
+      const buildingId = decodeURIComponent(seg[1]);
+      if (method === 'POST') {
+        const entrance: Entrance = {
+          isPrimary: false,
+          sortOrder: 0,
+          ...body,
+          id: `e-${++seq}`,
+          buildingId,
+        };
+        if (entrance.isPrimary) clearPrimary(buildingId, entrance.id);
+        state.entrances.push(entrance);
+        return json(entrance);
+      }
+      return json(state.entrances.filter((e) => e.buildingId === buildingId));
+    }
+    if (seg[0] === 'entrances' && seg[1]) {
+      const id = decodeURIComponent(seg[1]);
+      const entrance = state.entrances.find((e) => e.id === id);
+      if (!entrance) return json(null, 404, 'Not found');
+      if (method === 'DELETE') {
+        state.entrances = state.entrances.filter((e) => e.id !== id);
+        return json(true);
+      }
+      Object.assign(entrance, body);
+      if (entrance.isPrimary) clearPrimary(entrance.buildingId, entrance.id);
+      return json(entrance);
+    }
+    if (path === '/buildings' && method === 'GET') return json(state.buildings.map(buildingView));
+    if (seg[0] === 'buildings' && seg[1] && !seg[2] && method === 'GET') {
+      const building = state.buildings.find((b) => b.id === decodeURIComponent(seg[1]));
+      return building ? json(buildingView(building)) : json(null, 404, 'Not found');
+    }
     if (seg[0] === 'buildings' && seg[2] === 'floors') {
       if (method === 'POST') {
         const floor = { ...body, id: `f-${++seq}`, buildingId: seg[1] };
@@ -304,6 +439,11 @@ export function createMockFetch(state: MockState): typeof fetch {
         return id
           ? json(rows.find((r) => r.id === id) ?? null, rows.some((r) => r.id === id) ? 200 : 404)
           : json(rows);
+      // Like the API: an empty campusId means "no campus", null/missing keeps the current one.
+      if (key === 'buildings' && body && 'campusId' in body) {
+        if (body.campusId === null) delete body.campusId;
+        else if (body.campusId === '') body.campusId = null;
+      }
       if (method === 'POST') {
         const record = { ...body, id: `${key}-${++seq}` };
         if (key === 'answers') {

@@ -14,6 +14,11 @@ export const queryKeys = {
     list: () => ['buildings', 'list'] as const,
     detail: (id: string) => ['buildings', 'detail', id] as const,
     structure: (id: string) => ['buildings', 'structure', id] as const,
+    entrances: (id: string) => ['buildings', 'entrances', id] as const,
+  },
+  campuses: {
+    all: ['campuses'] as const,
+    list: () => ['campuses', 'list'] as const,
   },
   categories: {
     all: ['categories'] as const,

@@ -31,6 +31,35 @@ export interface Building {
   content: string | null;
   latitude: number | null;
   longitude: number | null;
+  /** Campus the building belongs to; absent on backends without multi-campus support. */
+  campusId?: string | null;
+  campusName?: string | null;
+}
+
+/**
+ * A campus. Its origin (lat/lon/alt) is the reference point the mobile app uses for
+ * ECEF → ENU conversion of every GPS position on that campus.
+ */
+export interface Campus {
+  id: string | null;
+  name: string | null;
+  address: string | null;
+  originLatitude: number;
+  originLongitude: number;
+  originAltitude: number | null;
+  radiusMeters: number | null;
+  buildingCount: number;
+}
+
+/** A gate / destination point of a building; the app guides users to the nearest one. */
+export interface Entrance {
+  id: string | null;
+  buildingId: string | null;
+  name: string | null;
+  latitude: number;
+  longitude: number;
+  isPrimary: boolean;
+  sortOrder: number;
 }
 
 export interface Floor {
@@ -142,6 +171,26 @@ export interface BuildingInput {
   content: string;
   latitude: number | null;
   longitude: number | null;
+  /** Campus id; `""` detaches the building, `null`/missing keeps its current campus (API rule). */
+  campusId?: string | null;
+}
+
+/** Optional numbers are omitted (not sent as `null`) when left empty. */
+export interface CampusInput {
+  name: string;
+  address: string | null;
+  originLatitude: number;
+  originLongitude: number;
+  originAltitude?: number;
+  radiusMeters?: number;
+}
+
+export interface EntranceInput {
+  name: string;
+  latitude: number;
+  longitude: number;
+  isPrimary?: boolean;
+  sortOrder?: number;
 }
 
 export interface FloorInput {

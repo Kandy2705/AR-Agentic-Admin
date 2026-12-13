@@ -1,16 +1,19 @@
 import {
   ArrowLeft,
+  DoorOpen,
   ExternalLink,
   Layers,
   Map as MapIcon,
   MapPinned,
   Pencil,
   Plus,
+  Star,
   Trash2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useConfirmedAction } from '@/components/feedback/useConfirmedAction';
+import { useNotify } from '@/components/feedback/useNotify';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { buttonClasses } from '@/components/ui/button-styles';
@@ -22,18 +25,22 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState, QueryView } from '@/components/ui/states';
 import { BuildingLocationMap, type MapReference } from '@/features/map';
 import { useI18n } from '@/i18n/context';
-import { fromEnu, latLngOf, unityToEnu, type LatLng } from '@/lib/geo';
+import { distanceMeters, fromEnu, latLngOf, unityToEnu, type LatLng } from '@/lib/geo';
 import { idOf, safeHttpUrl } from '@/lib/utils';
-import type { Building, Floor, Room } from '@/types/api';
+import type { Building, Entrance, Floor, Room } from '@/types/api';
 import {
   useBuilding,
   useBuildingStructure,
   useDeleteBuilding,
+  useDeleteEntrance,
   useDeleteFloor,
   useDeleteRoom,
+  useEntrances,
+  useSaveEntrance,
   type FloorWithRooms,
 } from './api';
-import { BuildingDialog, FloorDialog, RoomDialog } from './dialogs';
+import { BuildingDialog, EntranceDialog, FloorDialog, RoomDialog } from './dialogs';
+import { entranceBody } from './schema';
 
 /** Estimated map positions of rooms from their AR local X (east) / Z (north) — report §2.1.4. */
 function roomReferences(
@@ -56,8 +63,19 @@ function roomReferences(
   );
 }
 
+/** Map markers for a building's gates. */
+function entranceReferences(entrances: Entrance[] | undefined): MapReference[] {
+  return (entrances ?? []).flatMap((entrance) => {
+    const position = latLngOf(entrance.latitude, entrance.longitude);
+    return entrance.id && position
+      ? [{ id: entrance.id, position, label: entrance.name ?? entrance.id }]
+      : [];
+  });
+}
+
 type Editing =
   | { kind: 'building'; building: Building }
+  | { kind: 'entrance'; entrance?: Entrance }
   | { kind: 'floor'; floor?: Floor }
   | { kind: 'room'; floorId: string; room?: Room }
   | null;
@@ -67,12 +85,14 @@ export default function BuildingDetailPage() {
   const { t } = useI18n();
   const building = useBuilding(id);
   const structure = useBuildingStructure(id);
+  const entrances = useEntrances(id);
   const [editing, setEditing] = useState<Editing>(null);
   const close = () => setEditing(null);
   const latitude = building.data?.latitude;
   const longitude = building.data?.longitude;
   const origin = useMemo(() => latLngOf(latitude, longitude), [latitude, longitude]);
   const rooms = useMemo(() => roomReferences(structure.data, origin), [structure.data, origin]);
+  const gates = useMemo(() => entranceReferences(entrances.data), [entrances.data]);
 
   return (
     <>
@@ -123,6 +143,7 @@ export default function BuildingDetailPage() {
                 position={origin}
                 label={building.data.name ?? ''}
                 rooms={rooms}
+                entrances={gates}
               />
             ) : (
               <EmptyState
@@ -133,6 +154,13 @@ export default function BuildingDetailPage() {
           </CardBody>
         </Card>
       )}
+
+      <EntrancesSection
+        buildingId={id}
+        query={entrances}
+        origin={origin}
+        onEdit={(entrance) => setEditing({ kind: 'entrance', entrance })}
+      />
 
       <Card className="mt-6">
         <CardHeader
@@ -175,6 +203,20 @@ export default function BuildingDetailPage() {
 
       {editing?.kind === 'building' && (
         <BuildingDialog building={editing.building} onClose={close} />
+      )}
+      {editing?.kind === 'entrance' && (
+        <EntranceDialog
+          buildingId={id}
+          entrance={editing.entrance}
+          buildingPoint={origin}
+          buildingLabel={building.data?.name ?? undefined}
+          references={gates.filter((gate) => gate.id !== editing.entrance?.id)}
+          defaults={{
+            isPrimary: !entrances.data?.length,
+            sortOrder: entrances.data?.length ?? 0,
+          }}
+          onClose={close}
+        />
       )}
       {editing?.kind === 'floor' && (
         <FloorDialog buildingId={id} floor={editing.floor} onClose={close} />
@@ -219,6 +261,7 @@ function BuildingInfo({
           items={[
             ['ID', <code className="text-[13px]">{id}</code>],
             [t('Name'), building.name || '—'],
+            [t('Campus'), building.campusName || building.campusId || t('No campus')],
             [t('Latitude'), lat ?? '—'],
             [t('Longitude'), lng ?? '—'],
           ]}
@@ -263,6 +306,128 @@ function BuildingInfo({
           )}
         </div>
       </CardBody>
+    </Card>
+  );
+}
+
+function EntrancesSection({
+  buildingId,
+  query,
+  origin,
+  onEdit,
+}: {
+  buildingId: string;
+  query: ReturnType<typeof useEntrances>;
+  /** Building point, for the distance column. */
+  origin: LatLng | null;
+  onEdit: (entrance?: Entrance) => void;
+}) {
+  const { t, formatNumber } = useI18n();
+  const runConfirmed = useConfirmedAction();
+  const notify = useNotify();
+  const remove = useDeleteEntrance(buildingId);
+  const save = useSaveEntrance(buildingId);
+
+  const columns: Column<Entrance>[] = [
+    {
+      header: t('Name'),
+      cell: (entrance) => (
+        <div className="flex flex-wrap items-center gap-2">
+          <strong className="font-medium">{entrance.name || '—'}</strong>
+          {entrance.isPrimary && <Badge tone="success">{t('Primary gate')}</Badge>}
+        </div>
+      ),
+    },
+    {
+      header: t('Coordinates'),
+      cell: (entrance) => (
+        <code className="text-[13px] text-muted">
+          {entrance.latitude ?? '—'}, {entrance.longitude ?? '—'}
+        </code>
+      ),
+    },
+    {
+      header: t('From building point'),
+      cell: (entrance) => {
+        const position = latLngOf(entrance.latitude, entrance.longitude);
+        return origin && position
+          ? `${formatNumber(Math.round(distanceMeters(origin, position)))} m`
+          : '—';
+      },
+    },
+    { header: t('Order'), cell: (entrance) => entrance.sortOrder ?? '—' },
+    {
+      header: t('Actions'),
+      className: 'w-px text-right',
+      cell: (entrance) =>
+        entrance.id && (
+          <div className="flex justify-end gap-1">
+            {!entrance.isPrimary && (
+              <IconButton
+                label={t('Set as primary gate')}
+                icon={<Star />}
+                disabled={save.isPending}
+                onClick={() =>
+                  save.mutate(
+                    { id: idOf(entrance), body: entranceBody(entrance, { isPrimary: true }) },
+                    { onError: (error) => notify.error(error), onSuccess: () => notify.saved() },
+                  )
+                }
+              />
+            )}
+            <IconButton label={t('Edit gate')} icon={<Pencil />} onClick={() => onEdit(entrance)} />
+            <IconButton
+              label={t('Delete gate')}
+              icon={<Trash2 />}
+              tone="danger"
+              onClick={() =>
+                void runConfirmed({
+                  title: t('Delete gate?'),
+                  description: `${entrance.name ?? ''}. ${t('This action cannot be undone.')}`,
+                  run: () => remove.mutateAsync(idOf(entrance)),
+                })
+              }
+            />
+          </div>
+        ),
+    },
+  ];
+
+  return (
+    <Card className="mt-6">
+      <CardHeader
+        title={
+          <span className="flex items-center gap-2">
+            <DoorOpen className="size-5 text-brand-500" aria-hidden />
+            {t('Gates / destinations')}
+          </span>
+        }
+        description={t(
+          'A building can have several gates. The app guides users to the nearest gate; the primary gate is the default destination.',
+        )}
+        actions={
+          <Button variant="primary" icon={<Plus />} onClick={() => onEdit()}>
+            {t('Add gate')}
+          </Button>
+        }
+      />
+      <QueryView query={query}>
+        {(entrances) =>
+          entrances.length ? (
+            <DataTable
+              caption={t('Gates / destinations')}
+              columns={columns}
+              rows={entrances}
+              rowKey={(entrance, i) => entrance.id ?? `entrance-${i}`}
+            />
+          ) : (
+            <EmptyState
+              title="No gates yet"
+              description="Without gates, the app guides users to the building point."
+            />
+          )
+        }
+      </QueryView>
     </Card>
   );
 }

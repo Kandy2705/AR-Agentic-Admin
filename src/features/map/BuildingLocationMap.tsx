@@ -5,15 +5,17 @@ import { BaseMap } from './BaseMap';
 import { dotIcon, pinIcon } from './icons';
 import type { MapReference } from './LocationPicker';
 
-/** Building pin plus the estimated positions of its rooms. */
+/** Building pin plus its gates (entrances) and the estimated positions of its rooms. */
 export default function BuildingLocationMap({
   position,
   label,
   rooms,
+  entrances = [],
 }: {
   position: LatLng;
   label: string;
   rooms: MapReference[];
+  entrances?: MapReference[];
 }) {
   const { t } = useI18n();
   return (
@@ -23,6 +25,17 @@ export default function BuildingLocationMap({
           {label}
         </Tooltip>
       </Marker>
+      {entrances.map((entrance) => (
+        <Marker
+          key={entrance.id}
+          position={[entrance.position.lat, entrance.position.lng]}
+          icon={pinIcon('muted')}
+        >
+          <Tooltip permanent direction="top" className="map-label">
+            {t('Gate')} · {entrance.label}
+          </Tooltip>
+        </Marker>
+      ))}
       {rooms.map((room) => (
         <Marker
           key={room.id}

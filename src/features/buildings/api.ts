@@ -1,8 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { idOf } from '@/lib/utils';
-import { buildingsService, floorsService, roomsService } from '@/services/buildings.service';
+import {
+  buildingsService,
+  entrancesService,
+  floorsService,
+  roomsService,
+} from '@/services/buildings.service';
 import { queryKeys } from '@/services/query-keys';
-import type { BuildingInput, Floor, FloorInput, Room, RoomInput } from '@/types/api';
+import type {
+  BuildingInput,
+  Entrance,
+  EntranceInput,
+  Floor,
+  FloorInput,
+  Room,
+  RoomInput,
+} from '@/types/api';
 
 export interface FloorWithRooms {
   floor: Floor;
@@ -44,6 +57,7 @@ function useInvalidateBuildings() {
   const queryClient = useQueryClient();
   return () => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.buildings.all });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.campuses.all });
     void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard });
   };
 }
@@ -66,6 +80,7 @@ export function useDeleteBuilding() {
     mutationFn: buildingsService.remove,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.buildings.list() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.campuses.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard });
     },
   });
@@ -103,4 +118,44 @@ export function useSaveRoom(buildingId: string) {
 export function useDeleteRoom(buildingId: string) {
   const invalidate = useInvalidateStructure(buildingId);
   return useMutation({ mutationFn: roomsService.remove, onSuccess: invalidate });
+}
+
+// ---- Entrances (gates / destination points) ----------------------------------
+
+/** Primary first, then by sort order and name. */
+export function sortEntrances(entrances: readonly Entrance[]): Entrance[] {
+  return [...entrances].sort(
+    (a, b) =>
+      Number(b.isPrimary) - Number(a.isPrimary) ||
+      (a.sortOrder ?? 0) - (b.sortOrder ?? 0) ||
+      (a.name ?? '').localeCompare(b.name ?? ''),
+  );
+}
+
+export function useEntrances(buildingId: string) {
+  return useQuery({
+    queryKey: queryKeys.buildings.entrances(buildingId),
+    queryFn: async ({ signal }) => sortEntrances(await entrancesService.list(buildingId, signal)),
+  });
+}
+
+/** Setting `isPrimary` changes the other entrances server-side, so the whole list is refetched. */
+function useInvalidateEntrances(buildingId: string) {
+  const queryClient = useQueryClient();
+  return () =>
+    void queryClient.invalidateQueries({ queryKey: queryKeys.buildings.entrances(buildingId) });
+}
+
+export function useSaveEntrance(buildingId: string) {
+  const invalidate = useInvalidateEntrances(buildingId);
+  return useMutation({
+    mutationFn: ({ id, body }: { id?: string; body: EntranceInput }) =>
+      id ? entrancesService.update(id, body) : entrancesService.create(buildingId, body),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteEntrance(buildingId: string) {
+  const invalidate = useInvalidateEntrances(buildingId);
+  return useMutation({ mutationFn: entrancesService.remove, onSuccess: invalidate });
 }

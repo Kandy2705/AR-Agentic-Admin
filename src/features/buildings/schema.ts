@@ -1,7 +1,16 @@
 import { z } from 'zod';
 import { emptyToNull } from '@/lib/utils';
-import { optionalNumber, optionalUrl, toNumberOrNull } from '@/lib/validation';
-import type { Building, BuildingInput, Floor, FloorInput, Room, RoomInput } from '@/types/api';
+import { optionalNumber, optionalUrl, requiredNumber, toNumberOrNull } from '@/lib/validation';
+import type {
+  Building,
+  BuildingInput,
+  Entrance,
+  EntranceInput,
+  Floor,
+  FloorInput,
+  Room,
+  RoomInput,
+} from '@/types/api';
 
 // ---- Building ---------------------------------------------------------------
 
@@ -10,6 +19,8 @@ export const buildingSchema = z.object({
   content: z.string().max(10000),
   latitude: optionalNumber(-90, 90),
   longitude: optionalNumber(-180, 180),
+  /** '' = no campus. */
+  campusId: z.string(),
 });
 export type BuildingValues = z.infer<typeof buildingSchema>;
 
@@ -18,6 +29,7 @@ export const toBuildingForm = (building?: Building | null): BuildingValues => ({
   content: building?.content ?? '',
   latitude: building?.latitude?.toString() ?? '',
   longitude: building?.longitude?.toString() ?? '',
+  campusId: building?.campusId ?? '',
 });
 
 /** A missing coordinate stays `null` (zero is a valid coordinate). */
@@ -26,6 +38,8 @@ export const toBuildingInput = (values: BuildingValues): BuildingInput => ({
   content: values.content.trim(),
   latitude: toNumberOrNull(values.latitude),
   longitude: toNumberOrNull(values.longitude),
+  // The API keeps the current campus when campusId is null/missing; an empty string detaches the building.
+  campusId: values.campusId,
 });
 
 // ---- Floor ------------------------------------------------------------------
@@ -96,4 +110,50 @@ export const toRoomInput = (values: RoomValues): RoomInput => ({
   localZ: toNumberOrNull(values.localZ),
   sourceUrl: emptyToNull(values.sourceUrl),
   verified: values.verified,
+});
+
+// ---- Entrance (gate / destination point) -----------------------------------
+
+export const entranceSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required.').max(200),
+  latitude: requiredNumber(-90, 90, 'Latitude is required.'),
+  longitude: requiredNumber(-180, 180, 'Longitude is required.'),
+  isPrimary: z.boolean(),
+  sortOrder: z
+    .string()
+    .trim()
+    .refine(
+      (value) => !value || (Number.isInteger(Number(value)) && Number(value) >= 0),
+      'The order must be a whole number (0 or more).',
+    ),
+});
+export type EntranceValues = z.infer<typeof entranceSchema>;
+
+export const toEntranceForm = (
+  entrance?: Entrance | null,
+  defaults: { isPrimary?: boolean; sortOrder?: number } = {},
+): EntranceValues => ({
+  name: entrance?.name ?? '',
+  latitude: entrance?.latitude?.toString() ?? '',
+  longitude: entrance?.longitude?.toString() ?? '',
+  isPrimary: entrance?.isPrimary ?? defaults.isPrimary ?? false,
+  sortOrder: String(entrance?.sortOrder ?? defaults.sortOrder ?? 0),
+});
+
+export const toEntranceInput = (values: EntranceValues): EntranceInput => ({
+  name: values.name.trim(),
+  latitude: Number(values.latitude),
+  longitude: Number(values.longitude),
+  isPrimary: values.isPrimary,
+  sortOrder: values.sortOrder.trim() ? Number(values.sortOrder) : 0,
+});
+
+/** Body that keeps an entrance unchanged except for the given fields (PUT replaces the record). */
+export const entranceBody = (entrance: Entrance, patch: Partial<EntranceInput> = {}) => ({
+  name: entrance.name ?? '',
+  latitude: entrance.latitude,
+  longitude: entrance.longitude,
+  isPrimary: entrance.isPrimary,
+  sortOrder: entrance.sortOrder,
+  ...patch,
 });

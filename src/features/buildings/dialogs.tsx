@@ -1,21 +1,25 @@
 import { FormDialog } from '@/components/ui/FormDialog';
-import { CheckboxField, TextAreaField, TextField } from '@/components/ui/fields';
+import { CheckboxField, SelectField, TextAreaField, TextField } from '@/components/ui/fields';
 import { Notice } from '@/components/ui/Notice';
 import { useMemo } from 'react';
 import { useCurrentUser } from '@/features/auth/auth-context';
+import { useCampuses } from '@/features/campuses/api';
 import { LocationPicker, type MapReference } from '@/features/map';
 import { useDialogForm } from '@/hooks/useDialogForm';
 import { useI18n } from '@/i18n/context';
 import { fromEnu, latLngOf, round, toEnu, unityToEnu, type LatLng } from '@/lib/geo';
 import { idOf } from '@/lib/utils';
-import type { Building, Floor, Room } from '@/types/api';
-import { useBuildings, useSaveBuilding, useSaveFloor, useSaveRoom } from './api';
+import type { Building, Entrance, Floor, Room } from '@/types/api';
+import { useBuildings, useSaveBuilding, useSaveEntrance, useSaveFloor, useSaveRoom } from './api';
 import {
   buildingSchema,
+  entranceSchema,
   floorSchema,
   roomSchema,
   toBuildingForm,
   toBuildingInput,
+  toEntranceForm,
+  toEntranceInput,
   toFloorForm,
   toFloorInput,
   toRoomForm,
@@ -48,8 +52,24 @@ export function BuildingDialog({ building, onClose }: DialogBase & { building?: 
       }),
   });
   const buildings = useBuildings();
-  const [latitude, longitude] = form.watch(['latitude', 'longitude']);
+  const campuses = useCampuses();
+  const [latitude, longitude, campusId] = form.watch(['latitude', 'longitude', 'campusId']);
   const point = latLngOf(parseNumber(latitude), parseNumber(longitude));
+  const campusOptions = useMemo(() => {
+    const options = (campuses.data ?? []).flatMap((campus) =>
+      campus.id ? [{ value: campus.id, label: campus.name || campus.id }] : [],
+    );
+    // Keep the current campus selectable while the list loads (or if it is missing from it).
+    if (building?.campusId && !options.some((option) => option.value === building.campusId)) {
+      options.unshift({
+        value: building.campusId,
+        label: building.campusName || building.campusId,
+      });
+    }
+    return [{ value: '', label: t('— No campus —') }, ...options];
+  }, [campuses.data, building?.campusId, building?.campusName, t]);
+  const campus = campuses.data?.find((item) => item.id && item.id === campusId);
+  const campusOrigin = campus ? latLngOf(campus.originLatitude, campus.originLongitude) : null;
   const references = useMemo<MapReference[]>(
     () =>
       (buildings.data ?? []).flatMap((other) => {
@@ -75,7 +95,16 @@ export function BuildingDialog({ building, onClose }: DialogBase & { building?: 
       submitting={form.formState.isSubmitting}
       error={form.formState.errors.root?.message && t(form.formState.errors.root.message)}
     >
-      <TextField form={form} name="name" label={t('Name')} required maxLength={200} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField form={form} name="name" label={t('Name')} required maxLength={200} />
+        <SelectField
+          form={form}
+          name="campusId"
+          label={t('Campus')}
+          options={campusOptions}
+          help={t('The app converts this building to local coordinates with the campus origin.')}
+        />
+      </div>
       <TextAreaField form={form} name="content" label={t('Description')} maxLength={10000} />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
@@ -101,7 +130,15 @@ export function BuildingDialog({ building, onClose }: DialogBase & { building?: 
       </div>
       <section aria-label={t('Location on map')} className="space-y-2">
         <h3 className="text-[13px] font-medium">{t('Location on map')}</h3>
-        <LocationPicker value={point} onChange={pick} references={references} />
+        <LocationPicker
+          value={point}
+          onChange={pick}
+          origin={campusOrigin}
+          originLabel={
+            campus ? t('Campus origin · {name}', { name: campus.name ?? '' }) : undefined
+          }
+          references={references}
+        />
       </section>
       <Notice>
         {t(
@@ -280,6 +317,107 @@ export function RoomDialog({
       </fieldset>
       <TextField form={form} name="sourceUrl" label={t('Source URL')} type="url" maxLength={1000} />
       <CheckboxField form={form} name="verified" label={t('Verified')} />
+    </FormDialog>
+  );
+}
+
+export function EntranceDialog({
+  buildingId,
+  entrance,
+  buildingPoint,
+  buildingLabel,
+  references = [],
+  defaults,
+  onClose,
+}: DialogBase & {
+  buildingId: string;
+  entrance?: Entrance;
+  /** The building's own point, shown on the map (and used for the East/North readout). */
+  buildingPoint: LatLng | null;
+  buildingLabel?: string;
+  /** The building's other entrances. */
+  references?: MapReference[];
+  /** Initial primary flag / order for a new entrance. */
+  defaults?: { isPrimary?: boolean; sortOrder?: number };
+}) {
+  const { t } = useI18n();
+  const save = useSaveEntrance(buildingId);
+  const { form, onSubmit } = useDialogForm({
+    schema: entranceSchema,
+    defaultValues: toEntranceForm(entrance, defaults),
+    onClose,
+    submit: (values) =>
+      save.mutateAsync({
+        id: entrance ? idOf(entrance) : undefined,
+        body: toEntranceInput(values),
+      }),
+  });
+  const [latitude, longitude] = form.watch(['latitude', 'longitude']);
+  const point = latLngOf(parseNumber(latitude), parseNumber(longitude));
+  const pick = ({ lat, lng }: LatLng) => {
+    form.setValue('latitude', String(round(lat, 7)), setOptions);
+    form.setValue('longitude', String(round(lng, 7)), setOptions);
+  };
+
+  return (
+    <FormDialog
+      open
+      size="lg"
+      onClose={onClose}
+      title={t(entrance ? 'Edit gate' : 'Add gate')}
+      onSubmit={onSubmit}
+      submitting={form.formState.isSubmitting}
+      error={form.formState.errors.root?.message && t(form.formState.errors.root.message)}
+    >
+      <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
+        <TextField
+          form={form}
+          name="name"
+          label={t('Name')}
+          required
+          maxLength={200}
+          placeholder={t('Main gate')}
+        />
+        <TextField form={form} name="sortOrder" label={t('Order')} type="number" step="1" min={0} />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField
+          form={form}
+          name="latitude"
+          label={t('Latitude')}
+          required
+          type="number"
+          step="any"
+          min={-90}
+          max={90}
+        />
+        <TextField
+          form={form}
+          name="longitude"
+          label={t('Longitude')}
+          required
+          type="number"
+          step="any"
+          min={-180}
+          max={180}
+        />
+      </div>
+      <section aria-label={t('Location on map')} className="space-y-2">
+        <h3 className="text-[13px] font-medium">{t('Location on map')}</h3>
+        <LocationPicker
+          value={point}
+          onChange={pick}
+          origin={buildingPoint}
+          originLabel={buildingLabel}
+          references={references}
+        />
+      </section>
+      <CheckboxField form={form} name="isPrimary" label={t('Primary gate')} />
+      <Notice>
+        {t(
+          'Place the point where people actually enter (outside the door, on the walkway). The app guides users to the nearest gate; the primary gate is the default destination.',
+        )}
+      </Notice>
     </FormDialog>
   );
 }

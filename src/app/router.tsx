@@ -31,6 +31,7 @@ export const createAppRouter = () =>
         { path: 'dashboard', lazy: page(() => import('@/features/dashboard/DashboardPage')) },
         { path: 'users', lazy: page(() => import('@/features/users/UsersPage')) },
         { path: 'users/:id', lazy: page(() => import('@/features/users/UserDetailPage')) },
+        { path: 'campuses', lazy: page(() => import('@/features/campuses/CampusesPage')) },
         { path: 'buildings', lazy: page(() => import('@/features/buildings/BuildingsPage')) },
         {
           path: 'buildings/:id',

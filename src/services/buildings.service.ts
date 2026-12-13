@@ -1,5 +1,14 @@
 import { safeId } from '@/lib/http/api-client';
-import type { Building, BuildingInput, Floor, FloorInput, Room, RoomInput } from '@/types/api';
+import type {
+  Building,
+  BuildingInput,
+  Entrance,
+  EntranceInput,
+  Floor,
+  FloorInput,
+  Room,
+  RoomInput,
+} from '@/types/api';
 import { http } from './http';
 
 export const buildingsService = {
@@ -28,4 +37,15 @@ export const roomsService = {
     http.post<Room>(`/floors/${safeId(floorId)}/rooms`, body),
   update: (roomId: string, body: RoomInput) => http.put<Room>(`/rooms/${safeId(roomId)}`, body),
   remove: (roomId: string) => http.remove(`/rooms/${safeId(roomId)}`),
+};
+
+/** Gates / destination points of a building. Setting `isPrimary` clears it on the others. */
+export const entrancesService = {
+  list: (buildingId: string, signal?: AbortSignal) =>
+    http.get<Entrance[]>(`/buildings/${safeId(buildingId)}/entrances`, signal),
+  create: (buildingId: string, body: EntranceInput) =>
+    http.post<Entrance>(`/buildings/${safeId(buildingId)}/entrances`, body),
+  update: (entranceId: string, body: EntranceInput) =>
+    http.put<Entrance>(`/entrances/${safeId(entranceId)}`, body),
+  remove: (entranceId: string) => http.remove(`/entrances/${safeId(entranceId)}`),
 };

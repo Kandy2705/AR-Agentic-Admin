@@ -22,3 +22,18 @@ export const optionalUrl = z
 /** Form string → number | null (after validation). */
 export const toNumberOrNull = (value: string): number | null =>
   value.trim() ? Number(value) : null;
+
+/** Required numeric input kept as string in the form; validated range. */
+export const requiredNumber = (
+  min: number,
+  max: number,
+  requiredMessage = 'This field is required.',
+) =>
+  z
+    .string()
+    .trim()
+    .min(1, requiredMessage)
+    .refine((value) => {
+      const n = Number(value);
+      return Number.isFinite(n) && n >= min && n <= max;
+    }, 'Enter a valid number in range.');

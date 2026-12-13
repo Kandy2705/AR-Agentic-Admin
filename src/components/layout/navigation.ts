@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   MessageSquareText,
   MessagesSquare,
+  School,
   UserRound,
   Users,
   type LucideIcon,
@@ -28,6 +29,7 @@ export const NAVIGATION: NavGroup[] = [
     label: 'Management',
     items: [
       { to: '/users', label: 'Users', icon: Users },
+      { to: '/campuses', label: 'Campuses', icon: School },
       { to: '/buildings', label: 'Buildings', icon: Building2 },
     ],
   },

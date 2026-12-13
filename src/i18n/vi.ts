@@ -12,6 +12,7 @@ export const vi: Record<string, string> = {
   Dashboard: 'Tổng quan',
   Users: 'Người dùng',
   Buildings: 'Tòa nhà',
+  Campuses: 'Cơ sở',
   Questions: 'Câu hỏi',
   Categories: 'Danh mục',
   'Chat histories': 'Lịch sử chat',
@@ -171,6 +172,55 @@ export const vi: Record<string, string> = {
   'Delete room?': 'Xóa phòng?',
   'No rooms on this floor yet.': 'Tầng này chưa có phòng.',
 
+  // Campuses
+  'Manage campuses and the ENU origin point the mobile app uses on each campus.':
+    'Quản lý các cơ sở và điểm gốc ENU mà ứng dụng di động dùng cho từng cơ sở.',
+  Campus: 'Cơ sở',
+  'All campuses': 'Tất cả cơ sở',
+  'No campus': 'Chưa gán cơ sở',
+  '— No campus —': '— Chưa gán cơ sở —',
+  'Add campus': 'Thêm cơ sở',
+  'Edit campus': 'Chỉnh sửa cơ sở',
+  'Delete campus?': 'Xóa cơ sở?',
+  Address: 'Địa chỉ',
+  'ENU origin point': 'Điểm gốc ENU',
+  'ENU origin (lat, lon, alt)': 'Gốc ENU (vĩ độ, kinh độ, độ cao)',
+  'Altitude (m)': 'Độ cao (m)',
+  'Radius (m)': 'Bán kính (m)',
+  'Approximate campus extent around the origin point.':
+    'Phạm vi gần đúng của cơ sở tính từ điểm gốc.',
+  'The origin point is the reference the mobile app uses to convert GPS positions into its local coordinates (ENU) on this campus. It must match the origin used when the campus outdoor map was built — changing it moves every AR position on this campus.':
+    'Điểm gốc là mốc tham chiếu để ứng dụng di động chuyển tọa độ GPS sang tọa độ cục bộ (ENU) trong cơ sở này. Điểm gốc phải trùng với gốc đã dùng khi dựng bản đồ ngoài trời của cơ sở — đổi điểm gốc sẽ làm lệch mọi vị trí AR trong cơ sở.',
+  'Each campus has its own origin point: the app converts GPS to local East/North/Up metres around it. Keep it identical to the origin of the campus outdoor map.':
+    'Mỗi cơ sở có điểm gốc riêng: ứng dụng đổi GPS sang tọa độ Đông/Bắc/Lên (mét) quanh điểm này. Hãy giữ điểm gốc trùng với gốc của bản đồ ngoài trời của cơ sở.',
+  '{count} buildings belong to this campus; the server will reject the deletion until they are moved.':
+    '{count} tòa nhà đang thuộc cơ sở này; máy chủ sẽ từ chối xóa cho tới khi các tòa nhà được chuyển sang cơ sở khác.',
+  'This campus still has buildings. Move them to another campus (or delete them) before deleting it.':
+    'Không thể xóa: cơ sở này vẫn còn tòa nhà. Hãy chuyển các tòa nhà sang cơ sở khác (hoặc xóa chúng) trước khi xóa cơ sở.',
+  'The app converts this building to local coordinates with the campus origin.':
+    'Ứng dụng dùng điểm gốc của cơ sở để đổi vị trí tòa nhà sang tọa độ cục bộ.',
+  'Campus origin · {name}': 'Gốc cơ sở · {name}',
+
+  // Gates / entrances
+  'Gates / destinations': 'Cổng / điểm đến',
+  'A building can have several gates. The app guides users to the nearest gate; the primary gate is the default destination.':
+    'Một tòa nhà có thể có nhiều cổng. Ứng dụng dẫn người dùng tới cổng gần nhất; cổng chính là điểm đến mặc định.',
+  Gate: 'Cổng',
+  'Add gate': 'Thêm cổng',
+  'Edit gate': 'Chỉnh sửa cổng',
+  'Delete gate': 'Xóa cổng',
+  'Delete gate?': 'Xóa cổng?',
+  'Primary gate': 'Cổng chính',
+  'Set as primary gate': 'Đặt làm cổng chính',
+  'Main gate': 'Cổng chính',
+  Order: 'Thứ tự',
+  'From building point': 'Cách điểm tòa nhà',
+  'No gates yet': 'Chưa có cổng',
+  'Without gates, the app guides users to the building point.':
+    'Khi chưa có cổng, ứng dụng dẫn người dùng tới điểm tọa độ của tòa nhà.',
+  'Place the point where people actually enter (outside the door, on the walkway). The app guides users to the nearest gate; the primary gate is the default destination.':
+    'Đặt điểm tại nơi người dùng thực sự đi vào (ngay ngoài cửa, trên lối đi). Ứng dụng dẫn người dùng tới cổng gần nhất; cổng chính là điểm đến mặc định.',
+
   // Support
   'Organize the topics used for student support.': 'Sắp xếp các chủ đề hỗ trợ sinh viên.',
   'Add category': 'Thêm danh mục',
@@ -256,6 +306,11 @@ export const vi: Record<string, string> = {
   'Room code is required.': 'Vui lòng nhập mã phòng.',
   'Floor number is required.': 'Vui lòng nhập số tầng.',
   'Floor number must be an integer.': 'Số tầng phải là số nguyên.',
+  'This field is required.': 'Vui lòng nhập trường này.',
+  'Latitude is required.': 'Vui lòng nhập vĩ độ.',
+  'Longitude is required.': 'Vui lòng nhập kinh độ.',
+  'The radius must be between 1 and 50,000 m.': 'Bán kính phải từ 1 đến 50.000 m.',
+  'The order must be a whole number (0 or more).': 'Thứ tự phải là số nguyên không âm.',
   'Enter a valid email address.': 'Email không hợp lệ.',
   'Enter a valid phone number.': 'Số điện thoại không hợp lệ.',
   'Enter a valid number in range.': 'Giá trị số không hợp lệ hoặc vượt giới hạn.',
