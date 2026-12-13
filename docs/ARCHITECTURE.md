@@ -45,8 +45,8 @@ Mỗi lớp chỉ phụ thuộc lớp ngay dưới nó. Page không gọi `fetch
 | Xem thống kê điểm truy cập nhiều                      | ⚠️         | Backend chưa có endpoint; dashboard dùng 9 bộ đếm từ `/admin/dashboard/summary`                                     |
 | Xem lịch sử lỗi, xem phản hồi                         | ❌         | Backend chưa có API (log lỗi/feedback)                                                                              |
 | Tạo tài khoản, xóa tài khoản người dùng               | ❌         | Backend chưa có API; UI dùng “Khóa tài khoản” thay cho xóa                                                          |
-| Trạng thái xử lý câu hỏi (Activity 4.7)               | ❌         | Backend không có trường status; UI không tự đặt ra                                                                  |
-| Mô tả, thứ tự, trạng thái của danh mục (Activity 4.8) | ❌         | Backend chỉ có `name`                                                                                               |
+| Trạng thái xử lý câu hỏi (Activity 4.7)               | ✅         | Chưa xử lý / Đang xử lý / Đã xử lý và ghi chú; `PUT /contacts/questions/{id}/status`                                |
+| Mô tả, thứ tự, trạng thái của danh mục (Activity 4.8) | ✅         | Xóa một hoặc nhiều danh mục; server từ chối (409) nếu còn câu hỏi dùng danh mục                                     |
 | Refresh token (AuthController, mục 5.7.1)             | ❌         | Không có endpoint refresh; token hết hạn thì đăng nhập lại                                                          |
 
 Các mục ❌ cần backend bổ sung API trước. Frontend cố ý không tạo endpoint giả.

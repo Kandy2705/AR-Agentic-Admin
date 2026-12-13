@@ -1,5 +1,5 @@
 import { FormDialog } from '@/components/ui/FormDialog';
-import { SelectField, TextAreaField, TextField } from '@/components/ui/fields';
+import { CheckboxField, SelectField, TextAreaField, TextField } from '@/components/ui/fields';
 import { useCurrentUser } from '@/features/auth/auth-context';
 import { useDialogForm } from '@/hooks/useDialogForm';
 import { useI18n } from '@/i18n/context';
@@ -11,25 +11,33 @@ import {
   categorySchema,
   questionSchema,
   toAnswerInput,
+  toCategoryForm,
+  toCategoryInput,
   toQuestionForm,
   toQuestionInput,
 } from './schema';
 
 export function CategoryDialog({
   category,
+  nextOrder,
   onClose,
 }: {
   category?: Category;
+  /** Display order suggested for a new category (after the last one). */
+  nextOrder: number;
   onClose: () => void;
 }) {
   const { t } = useI18n();
   const save = useSaveCategory();
   const { form, onSubmit } = useDialogForm({
     schema: categorySchema,
-    defaultValues: { name: category?.name ?? '' },
+    defaultValues: toCategoryForm(category, nextOrder),
     onClose,
-    submit: ({ name }) =>
-      save.mutateAsync({ id: category ? idOf(category) : undefined, name: name.trim() }),
+    submit: (values) =>
+      save.mutateAsync({
+        id: category ? idOf(category) : undefined,
+        body: toCategoryInput(values),
+      }),
   });
   return (
     <FormDialog
@@ -42,6 +50,27 @@ export function CategoryDialog({
       error={form.formState.errors.root?.message && t(form.formState.errors.root.message)}
     >
       <TextField form={form} name="name" label={t('Name')} required maxLength={200} />
+      <TextAreaField
+        form={form}
+        name="description"
+        label={t('Description')}
+        rows={3}
+        maxLength={1000}
+      />
+      <TextField
+        form={form}
+        name="displayOrder"
+        label={t('Display order')}
+        help={t('Smaller numbers are shown first.')}
+        required
+        inputMode="numeric"
+        maxLength={6}
+      />
+      <CheckboxField
+        form={form}
+        name="isActive"
+        label={t('In use (shown when students pick a category)')}
+      />
     </FormDialog>
   );
 }
@@ -90,7 +119,10 @@ export function QuestionDialog({
         options={[
           { value: '', label: t('Uncategorized') },
           ...categories
-            .filter((category) => category.id)
+            .filter(
+              (category) =>
+                category.id && (category.isActive || category.id === question?.categoryId),
+            )
             .map((category) => ({ value: idOf(category), label: category.name || idOf(category) })),
         ]}
       />

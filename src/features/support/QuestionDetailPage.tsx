@@ -8,7 +8,6 @@ import { buttonClasses } from '@/components/ui/button-styles';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { DetailList } from '@/components/ui/DetailList';
 import { IconButton } from '@/components/ui/IconButton';
-import { Notice } from '@/components/ui/Notice';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState, QueryView } from '@/components/ui/states';
 import { useI18n } from '@/i18n/context';
@@ -16,6 +15,9 @@ import { idOf, newest } from '@/lib/utils';
 import type { Answer, Question } from '@/types/api';
 import { useAnswers, useCategories, useDeleteAnswer, useDeleteQuestion, useQuestion } from './api';
 import { AnswerDialog, QuestionDialog } from './dialogs';
+import { QuestionStatusBadge } from './QuestionStatusBadge';
+import { QuestionStatusForm } from './QuestionStatusForm';
+import { statusOf } from './schema';
 
 type Editing =
   { kind: 'question'; question: Question } | { kind: 'answer'; answer?: Answer } | null;
@@ -54,7 +56,12 @@ export default function QuestionDetailPage() {
           <Card>
             <CardHeader
               title={t('Content')}
-              actions={<Badge tone="brand">{categoryName(q.categoryId)}</Badge>}
+              actions={
+                <>
+                  <QuestionStatusBadge status={statusOf(q)} />
+                  <Badge tone="brand">{categoryName(q.categoryId)}</Badge>
+                </>
+              }
             />
             <CardBody className="space-y-6">
               <blockquote className="rounded-xl border-l-4 border-brand-400 bg-brand-50/50 px-5 py-4 text-[15px] leading-relaxed whitespace-pre-wrap">
@@ -94,6 +101,14 @@ export default function QuestionDetailPage() {
           </Card>
         )}
       </QueryView>
+
+      {question.data && (
+        <QuestionStatusForm
+          // Re-mount after a save elsewhere so the form shows the stored values.
+          key={`${question.data.status ?? ''}|${question.data.note ?? ''}`}
+          question={question.data}
+        />
+      )}
 
       <Card className="mt-6">
         <CardHeader
@@ -160,12 +175,6 @@ export default function QuestionDetailPage() {
           }
         </QueryView>
       </Card>
-
-      <Notice className="mt-6">
-        {t(
-          'The backend does not expose a workflow status for questions. No status is inferred or written by this portal.',
-        )}
-      </Notice>
 
       {editing?.kind === 'question' && categories.data && (
         <QuestionDialog
