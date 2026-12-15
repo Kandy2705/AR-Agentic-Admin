@@ -1,4 +1,4 @@
-import type { Page } from '@/types/api';
+import type { DateRangeParams, Page } from '@/types/api';
 
 /** Returns a record ID or fails loudly when the API omitted it. */
 export function idOf(record: { id: string | null }): string {
@@ -59,6 +59,21 @@ export function dateRange(from: string, to: string): { fromDate?: string; toDate
     ...(from ? { fromDate: new Date(`${from}T00:00:00`).toISOString() } : {}),
     ...(to ? { toDate: new Date(`${to}T23:59:59.999`).toISOString() } : {}),
   };
+}
+
+/** Local date inputs → the API's `from`/`to` (ISO); an invalid range is ignored. */
+export function isoRange(from: string, to: string): DateRangeParams {
+  try {
+    const range = dateRange(from, to);
+    return { from: range.fromDate, to: range.toDate };
+  } catch {
+    return {};
+  }
+}
+
+/** Returns `value` when it is one of `allowed`, otherwise `''` (for enum filters read from the URL). */
+export function oneOf<T extends string>(value: string | null, allowed: readonly T[]): T | '' {
+  return value !== null && (allowed as readonly string[]).includes(value) ? (value as T) : '';
 }
 
 export function initials(value: string | null | undefined): string {

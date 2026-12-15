@@ -1,3 +1,5 @@
+import { datedName, downloadBlob } from './download';
+
 export interface CsvColumn<T> {
   header: string;
   value: (row: T) => string | number | boolean | null | undefined;
@@ -27,16 +29,8 @@ export function downloadCsv<T>(
   columns: readonly CsvColumn<T>[],
 ): void {
   const blob = new Blob(['﻿', toCsv(rows, columns)], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename.endsWith('.csv') ? filename : `${filename}.csv`;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadBlob(filename.endsWith('.csv') ? filename : `${filename}.csv`, blob);
 }
 
 /** `users-2026-10-07.csv` */
-export const datedFilename = (prefix: string) =>
-  `${prefix}-${new Date().toISOString().slice(0, 10)}.csv`;
+export const datedFilename = (prefix: string) => datedName(prefix, 'csv');

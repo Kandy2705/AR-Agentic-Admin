@@ -2,6 +2,8 @@ import { safeId } from '@/lib/http/api-client';
 import type {
   Building,
   BuildingInput,
+  BuildingSaveResult,
+  ChangeRequest,
   Entrance,
   EntranceInput,
   Floor,
@@ -11,12 +13,37 @@ import type {
 } from '@/types/api';
 import { http } from './http';
 
+/** `202 Accepted` means the write was queued as a change request for an Admin to review. */
+function saveResult({
+  status,
+  data,
+}: {
+  status: number;
+  data: Building | ChangeRequest;
+}): BuildingSaveResult {
+  return status === 202
+    ? { kind: 'change-request', request: data as ChangeRequest }
+    : { kind: 'saved', building: data as Building };
+}
+
 export const buildingsService = {
   list: (signal?: AbortSignal) => http.get<Building[]>('/buildings', signal),
   get: (id: string, signal?: AbortSignal) => http.get<Building>(`/buildings/${safeId(id)}`, signal),
-  /** Create requires the current Admin as owner; update must not send it. */
-  create: (body: BuildingInput & { userId: string }) => http.post<Building>('/buildings', body),
-  update: (id: string, body: BuildingInput) => http.put<Building>(`/buildings/${safeId(id)}`, body),
+  /** Create requires the current user as owner; update must not send it. */
+  create: async (body: BuildingInput & { userId: string }) =>
+    saveResult(
+      await http.requestWithStatus<Building | ChangeRequest>('/buildings', {
+        method: 'POST',
+        body,
+      }),
+    ),
+  update: async (id: string, body: BuildingInput) =>
+    saveResult(
+      await http.requestWithStatus<Building | ChangeRequest>(`/buildings/${safeId(id)}`, {
+        method: 'PUT',
+        body,
+      }),
+    ),
   remove: (id: string) => http.remove(`/buildings/${safeId(id)}`),
 };
 

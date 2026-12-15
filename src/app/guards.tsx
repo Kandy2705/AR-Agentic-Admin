@@ -1,7 +1,10 @@
-import { Navigate, useLocation } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Brand } from '@/components/layout/Brand';
+import { homePath } from '@/components/layout/navigation';
 import { useAuth } from '@/features/auth/auth-context';
+import type { Role } from '@/types/api';
+import { ForbiddenPage } from './ForbiddenPage';
 
 export function BootScreen() {
   return (
@@ -15,8 +18,8 @@ export function BootScreen() {
   );
 }
 
-/** Protected area: only a verified, active Admin gets the application shell. */
-export function RequireAdmin() {
+/** Protected area: only a verified, active Admin or Employee gets the application shell. */
+export function RequireStaff() {
   const { status } = useAuth();
   const location = useLocation();
   if (status === 'restoring') return <BootScreen />;
@@ -28,12 +31,28 @@ export function RequireAdmin() {
 
 /** Login page is only for signed-out visitors. */
 export function GuestOnly({ children }: { children: React.ReactNode }) {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const location = useLocation();
   if (status === 'restoring') return <BootScreen />;
   if (status === 'signed-in') {
     const from = (location.state as { from?: string } | null)?.from;
-    return <Navigate to={from && from !== '/login' ? from : '/dashboard'} replace />;
+    return <Navigate to={from && from !== '/login' ? from : homePath(user?.role)} replace />;
   }
   return <>{children}</>;
+}
+
+/**
+ * Pages limited to some roles. A direct URL to a page the role may not use shows a
+ * "not allowed" state inside the shell (the API refuses the data anyway).
+ */
+export function RequireRole({ roles }: { roles: readonly Role[] }) {
+  const { user } = useAuth();
+  return user?.role && roles.includes(user.role) ? <Outlet /> : <ForbiddenPage />;
+}
+
+/** `/` → the role's landing page (dashboard for Admin, statistics for Employee). */
+export function HomeRedirect() {
+  const { status, user } = useAuth();
+  if (status === 'restoring') return <BootScreen />;
+  return <Navigate to={status === 'signed-in' ? homePath(user?.role) : '/login'} replace />;
 }

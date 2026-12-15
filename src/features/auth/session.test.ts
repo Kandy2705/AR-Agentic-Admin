@@ -16,10 +16,13 @@ const admin: User = {
 const jwt = (payload: object) => `h.${btoa(JSON.stringify(payload)).replace(/=+$/, '')}.s`;
 
 describe('session', () => {
-  it('only active admins with an id can access', () => {
+  it('only active admins and employees with an id can access', () => {
     expect(canAccess(admin)).toBe(true);
+    expect(canAccess({ ...admin, role: 'Employee' })).toBe(true);
     expect(canAccess({ ...admin, isActive: false })).toBe(false);
-    expect(canAccess({ ...admin, role: 'Employee' })).toBe(false);
+    expect(canAccess({ ...admin, role: 'Employee', isActive: false })).toBe(false);
+    expect(canAccess({ ...admin, role: 'Customer' })).toBe(false);
+    expect(canAccess({ ...admin, role: null })).toBe(false);
     expect(canAccess({ ...admin, id: '' })).toBe(false);
     expect(canAccess(null)).toBe(false);
   });

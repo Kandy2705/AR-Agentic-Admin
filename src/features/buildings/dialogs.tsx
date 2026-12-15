@@ -2,6 +2,7 @@ import { FormDialog } from '@/components/ui/FormDialog';
 import { CheckboxField, SelectField, TextAreaField, TextField } from '@/components/ui/fields';
 import { Notice } from '@/components/ui/Notice';
 import { useMemo } from 'react';
+import { useBuildingAccess } from '@/features/auth/areas';
 import { useCurrentUser } from '@/features/auth/auth-context';
 import { useCampuses } from '@/features/campuses/api';
 import { LocationPicker, type MapReference } from '@/features/map';
@@ -39,10 +40,16 @@ const setOptions = { shouldDirty: true, shouldValidate: true } as const;
 export function BuildingDialog({ building, onClose }: DialogBase & { building?: Building }) {
   const { t } = useI18n();
   const me = useCurrentUser();
+  const access = useBuildingAccess();
   const save = useSaveBuilding();
   const { form, onSubmit } = useDialogForm({
     schema: buildingSchema,
-    defaultValues: toBuildingForm(building),
+    defaultValues: building
+      ? toBuildingForm(building)
+      : {
+          ...toBuildingForm(),
+          campusId: access.campusIds === 'all' ? '' : (access.campusIds[0] ?? ''),
+        },
     onClose,
     submit: (values) =>
       save.mutateAsync({
@@ -50,14 +57,23 @@ export function BuildingDialog({ building, onClose }: DialogBase & { building?: 
         body: toBuildingInput(values),
         ownerId: me.id,
       }),
+    // Employees' edits are queued for review (HTTP 202) instead of being applied.
+    successMessage: (result) =>
+      result.kind === 'change-request'
+        ? 'Change request sent, waiting for an administrator to approve it.'
+        : undefined,
   });
   const buildings = useBuildings();
   const campuses = useCampuses();
   const [latitude, longitude, campusId] = form.watch(['latitude', 'longitude', 'campusId']);
   const point = latLngOf(parseNumber(latitude), parseNumber(longitude));
+  const { campusIds } = access;
   const campusOptions = useMemo(() => {
+    // An Employee may only place buildings on campuses assigned to them.
     const options = (campuses.data ?? []).flatMap((campus) =>
-      campus.id ? [{ value: campus.id, label: campus.name || campus.id }] : [],
+      campus.id && (campusIds === 'all' || campusIds.includes(campus.id))
+        ? [{ value: campus.id, label: campus.name || campus.id }]
+        : [],
     );
     // Keep the current campus selectable while the list loads (or if it is missing from it).
     if (building?.campusId && !options.some((option) => option.value === building.campusId)) {
@@ -66,8 +82,10 @@ export function BuildingDialog({ building, onClose }: DialogBase & { building?: 
         label: building.campusName || building.campusId,
       });
     }
-    return [{ value: '', label: t('— No campus —') }, ...options];
-  }, [campuses.data, building?.campusId, building?.campusName, t]);
+    return campusIds === 'all' || building
+      ? [{ value: '', label: t('— No campus —') }, ...options]
+      : options;
+  }, [campuses.data, building, campusIds, t]);
   const campus = campuses.data?.find((item) => item.id && item.id === campusId);
   const campusOrigin = campus ? latLngOf(campus.originLatitude, campus.originLongitude) : null;
   const references = useMemo<MapReference[]>(
@@ -94,7 +112,15 @@ export function BuildingDialog({ building, onClose }: DialogBase & { building?: 
       onSubmit={onSubmit}
       submitting={form.formState.isSubmitting}
       error={form.formState.errors.root?.message && t(form.formState.errors.root.message)}
+      submitLabel={access.isAdmin ? undefined : t('Send for review')}
     >
+      {!access.isAdmin && (
+        <Notice>
+          {t(
+            'Your changes are sent to an administrator as a change request and apply after approval.',
+          )}
+        </Notice>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField form={form} name="name" label={t('Name')} required maxLength={200} />
         <SelectField

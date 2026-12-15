@@ -1,4 +1,4 @@
-import { ArrowLeft, Lock, Pencil, Unlock } from 'lucide-react';
+import { ArrowLeft, Lock, Pencil, Route, Unlock } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useConfirm } from '@/components/feedback/confirm-context';
@@ -11,6 +11,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { DetailList } from '@/components/ui/DetailList';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { QueryView } from '@/components/ui/states';
+import { UserAreasCard } from '@/features/areas/UserAreasCard';
 import { useCurrentUser } from '@/features/auth/auth-context';
 import { useI18n } from '@/i18n/context';
 import { dateInput, idOf } from '@/lib/utils';
@@ -35,7 +36,16 @@ export default function UserDetailPage() {
           </Link>
         }
       />
-      <QueryView query={user}>{(data) => <UserProfileCard user={data} />}</QueryView>
+      <QueryView query={user}>
+        {(data) => (
+          <>
+            <UserProfileCard user={data} />
+            {data.role === 'Employee' && data.id && (
+              <UserAreasCard user={data as User & { id: string }} />
+            )}
+          </>
+        )}
+      </QueryView>
     </>
   );
 }
@@ -111,6 +121,14 @@ function UserProfileCard({ user }: { user: User }) {
           >
             {t(user.isActive ? 'Disable account' : 'Enable account')}
           </Button>
+          {user.id && (
+            <Link
+              to={`/navigation-logs?user=${encodeURIComponent(user.id)}`}
+              className={buttonClasses()}
+            >
+              <Route /> {t('Route history')}
+            </Link>
+          )}
         </div>
       </CardBody>
       <UserFormDialog

@@ -22,6 +22,7 @@ import { RowLink } from '@/components/ui/RowLink';
 import { Pagination } from '@/components/ui/Pagination';
 import { SearchBox } from '@/components/ui/SearchBox';
 import { QueryView } from '@/components/ui/states';
+import { useBuildingAccess } from '@/features/auth/areas';
 import { useCampuses } from '@/features/campuses/api';
 import { BuildingsMap } from '@/features/map';
 import { useLocalTable } from '@/hooks/useLocalTable';
@@ -60,6 +61,8 @@ export default function BuildingsPage() {
   const remove = useDeleteBuilding();
   const runConfirmed = useConfirmedAction();
   const [editing, setEditing] = useState<Editing>(null);
+  const access = useBuildingAccess();
+  const outsideAreas = t('Outside your assigned areas');
 
   /** Updates one search param and keeps the others (view + campus filter). */
   const setParam = (key: string, value: string) =>
@@ -138,20 +141,24 @@ export default function BuildingsPage() {
             <IconButton
               label={t('Edit building')}
               icon={<Pencil />}
+              disabled={!access.canManage(b)}
+              title={access.canManage(b) ? undefined : outsideAreas}
               onClick={() => setEditing({ building: b })}
             />
-            <IconButton
-              label={t('Delete')}
-              icon={<Trash2 />}
-              tone="danger"
-              onClick={() =>
-                void runConfirmed({
-                  title: t('Delete building?'),
-                  description: `${b.name ?? ''}. ${t('This action cannot be undone.')}`,
-                  run: () => remove.mutateAsync(idOf(b)),
-                })
-              }
-            />
+            {access.canDelete && (
+              <IconButton
+                label={t('Delete')}
+                icon={<Trash2 />}
+                tone="danger"
+                onClick={() =>
+                  void runConfirmed({
+                    title: t('Delete building?'),
+                    description: `${b.name ?? ''}. ${t('This action cannot be undone.')}`,
+                    run: () => remove.mutateAsync(idOf(b)),
+                  })
+                }
+              />
+            )}
             <RowLink to={`/buildings/${encodeURIComponent(b.id)}`}>{t('Details')}</RowLink>
           </div>
         ),
@@ -175,7 +182,13 @@ export default function BuildingsPage() {
             >
               {t('Refresh')}
             </Button>
-            <Button variant="primary" icon={<Plus />} onClick={() => setEditing({})}>
+            <Button
+              variant="primary"
+              icon={<Plus />}
+              disabled={!access.canCreate}
+              title={access.canCreate ? undefined : t('No campus is assigned to you.')}
+              onClick={() => setEditing({})}
+            >
               {t('Add building')}
             </Button>
           </>

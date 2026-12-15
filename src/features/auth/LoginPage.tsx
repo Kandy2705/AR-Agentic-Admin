@@ -105,7 +105,7 @@ export function LoginPage() {
           <Badge tone="brand">{t('Admin workspace')}</Badge>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight">{t('Welcome back')}</h2>
           <p className="mt-1 text-muted">
-            {t('Sign in with an active Admin account to continue.')}
+            {t('Sign in with an active Admin or Employee account to continue.')}
           </p>
 
           <form

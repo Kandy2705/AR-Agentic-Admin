@@ -22,9 +22,14 @@ export function useAuth(): AuthContextValue {
   return context;
 }
 
-/** Current Admin (only valid inside the protected layout). */
+/** True for Admin accounts; Employees (support staff) get a reduced portal. */
+export function useIsAdmin(): boolean {
+  return useAuth().user?.role === 'Admin';
+}
+
+/** Current Admin or Employee (only valid inside the protected layout). */
 export function useCurrentUser(): User & { id: string } {
   const { user } = useAuth();
-  if (!user?.id) throw new Error('useCurrentUser requires a signed-in Admin.');
+  if (!user?.id) throw new Error('useCurrentUser requires a signed-in user.');
   return user as User & { id: string };
 }

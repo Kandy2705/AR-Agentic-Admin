@@ -52,7 +52,8 @@ export class ApiClient {
   private token: string | null = null;
   /** Incremented on every token change so stale responses cannot affect a newer session. */
   private generation = 0;
-  onUnauthorized: (status: 401 | 403) => void = () => {};
+  /** Called for 401/403 answers to authenticated requests (`path` without the query string). */
+  onUnauthorized: (status: 401 | 403, path: string) => void = () => {};
 
   constructor(
     readonly baseUrl: string,
@@ -70,6 +71,17 @@ export class ApiClient {
   }
 
   async request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+    return (await this.requestWithStatus<T>(path, options)).data;
+  }
+
+  /**
+   * Like `request`, but also returns the HTTP status, for endpoints whose meaning depends on
+   * it (e.g. `202 Accepted` when an Employee's building edit becomes a change request).
+   */
+  async requestWithStatus<T>(
+    path: string,
+    options: RequestOptions = {},
+  ): Promise<{ status: number; data: T }> {
     if (!path.startsWith('/') || path.startsWith('//')) {
       throw new Error('Only relative API paths are allowed.');
     }
@@ -101,9 +113,9 @@ export class ApiClient {
 
       if (stale()) throw abortError('Session changed');
       if (!isPublic && (response.status === 401 || response.status === 403)) {
-        this.onUnauthorized(response.status);
+        this.onUnauthorized(response.status, path);
       }
-      if (response.status === 204 && response.ok) return undefined as T;
+      if (response.status === 204 && response.ok) return { status: 204, data: undefined as T };
 
       let payload: unknown;
       try {
@@ -140,7 +152,7 @@ export class ApiClient {
           'API response does not match the expected contract.',
         );
       }
-      return envelope.data as T;
+      return { status: response.status, data: envelope.data as T };
     } catch (error) {
       if (error instanceof ApiError) throw error;
       if (options.signal?.aborted || stale()) throw abortError();

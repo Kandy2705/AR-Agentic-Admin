@@ -22,6 +22,7 @@ import { cn } from '@/lib/cn';
 import { datedFilename, downloadCsv } from '@/lib/csv';
 import type { DashboardSummary } from '@/types/api';
 import { useDashboardSummary, useRecentConversations, useRecentQuestions } from './api';
+import { AttentionCards } from './AttentionCards';
 
 interface Metric {
   label: string;
@@ -48,6 +49,9 @@ export default function DashboardPage() {
 
   const refreshAll = () => {
     void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    for (const queryKey of [['error-logs'], ['feedback'], ['change-requests'], ['events']]) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
     void questions.refetch();
     void conversations.refetch();
   };
@@ -99,6 +103,8 @@ export default function DashboardPage() {
           {t('One workspace to keep your campus connected.')}
         </p>
       </section>
+
+      <AttentionCards />
 
       <QueryView query={summary} loading={<LoadingState rows={2} className="p-0" />}>
         {(data) => {

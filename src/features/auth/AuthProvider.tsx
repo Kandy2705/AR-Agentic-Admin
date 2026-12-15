@@ -11,7 +11,7 @@ import { canAccess, sessionExpiryMs, sessionStore, type StoredSession } from './
 
 const MESSAGES = {
   expired: 'Your session has expired. Please sign in again.',
-  noAdmin: 'This account does not have active Admin access.',
+  noAdmin: 'This account does not have active Admin or Employee access.',
   forbidden: 'Your account no longer has permission for this page.',
   unauthorized: 'Your session has expired or your account is disabled. Please sign in again.',
 } as const;
@@ -38,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   );
 
-  /** Fetches `/users/me` with the installed token and enforces Admin access. */
+  /** Fetches `/users/me` with the installed token and enforces Admin/Employee access. */
   const verify = useCallback(async (): Promise<User> => {
     const me = await authService.me();
     if (!canAccess(me)) {
@@ -69,14 +69,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [logout],
   );
 
-  // 401/403 from any request ends the session centrally.
+  // 401 ends the session centrally. A 403 elsewhere may just be the area rule ("not your
+  // building") for an Employee, so the account is re-checked instead: the session ends only
+  // if `/users/me` itself is refused or the role no longer qualifies.
+  const recheck = useRef<Promise<void> | null>(null);
   useEffect(() => {
-    http.onUnauthorized = (code) =>
-      logout(code === 403 ? MESSAGES.forbidden : MESSAGES.unauthorized);
+    http.onUnauthorized = (code, path) => {
+      if (code === 401) return logout(MESSAGES.unauthorized);
+      if (path === '/users/me') return logout(MESSAGES.forbidden);
+      recheck.current ??= verify()
+        .then(setUserState)
+        .catch(() => {
+          /* refusals are handled above; transient errors keep the session */
+        })
+        .finally(() => {
+          recheck.current = null;
+        });
+    };
     return () => {
       http.onUnauthorized = () => {};
     };
-  }, [logout]);
+  }, [logout, verify]);
 
   // Restore the tab session once on startup.
   useEffect(() => {
