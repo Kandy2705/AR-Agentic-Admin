@@ -1,4 +1,9 @@
-/** Starts the offline mock API and the Vite dev server pointed at it. */
+/**
+ * Starts the offline mock API and the Vite dev server pointed at it.
+ * Demo accounts (any password except "wrong"):
+ *   admin@example.test     → Admin (every page)
+ *   employee@example.test  → Employee (support staff: assigned areas B9 + campus 2)
+ */
 import { spawn } from 'node:child_process';
 
 const port = process.env.MOCK_API_PORT || '5174';

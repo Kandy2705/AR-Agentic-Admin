@@ -308,8 +308,8 @@ export const vi: Record<string, string> = {
   'One clear view.': 'Quản trị tập trung.',
   'Your workspace for campus destinations, student support and AI conversations.':
     'Quản lý tòa nhà, hỗ trợ sinh viên và các cuộc trò chuyện AI tại một nơi.',
-  'Sign in with an active Admin account to continue.':
-    'Đăng nhập bằng tài khoản Admin đang hoạt động để tiếp tục.',
+  'Sign in with an active Admin or Employee account to continue.':
+    'Đăng nhập bằng tài khoản Admin hoặc Nhân viên đang hoạt động để tiếp tục.',
   'Your session is stored in this tab only. No password is stored.':
     'Phiên đăng nhập chỉ được lưu trong tab này. Mật khẩu không được lưu.',
 
@@ -340,8 +340,8 @@ export const vi: Record<string, string> = {
   'The start date must not be after the end date.': 'Ngày bắt đầu không được sau ngày kết thúc.',
 
   // Session & API errors
-  'This account does not have active Admin access.':
-    'Tài khoản này không có quyền Admin đang hoạt động.',
+  'This account does not have active Admin or Employee access.':
+    'Tài khoản này không có quyền Admin hoặc Nhân viên đang hoạt động.',
   'Your account no longer has permission for this page.':
     'Tài khoản không còn quyền truy cập trang này.',
   'Your session has expired or your account is disabled. Please sign in again.':
@@ -416,4 +416,273 @@ export const vi: Record<string, string> = {
     'Hãy đặt tọa độ cho tòa nhà trước để chọn vị trí phòng trên bản đồ.',
   'Picking on the map fills X (east) and Z (north) in metres from the building point, using the ENU → Unity mapping of the report (§2.1.4). Y is the height and stays manual.':
     'Chọn trên bản đồ sẽ điền X (hướng Đông) và Z (hướng Bắc) theo mét tính từ điểm tòa nhà, theo phép ánh xạ ENU → Unity trong báo cáo (mục 2.1.4). Y là độ cao, nhập tay.',
+
+  // Roles & access (Admin / Employee)
+  'Support staff': 'Nhân viên hỗ trợ',
+  'You do not have access to this page': 'Bạn không có quyền truy cập trang này',
+  'This page is for administrators only. Ask an administrator if you need access.':
+    'Trang này chỉ dành cho quản trị viên. Hãy liên hệ quản trị viên nếu bạn cần quyền truy cập.',
+  'Back to home': 'Về trang chính',
+  'You can view this building, but it is outside your assigned areas.':
+    'Bạn có thể xem tòa nhà này nhưng nó nằm ngoài khu vực bạn phụ trách.',
+  'Outside your assigned areas': 'Ngoài khu vực bạn phụ trách',
+  'No campus is assigned to you.': 'Bạn chưa được phân công cơ sở nào.',
+  'Send for review': 'Gửi duyệt',
+  'Your changes are sent to an administrator as a change request and apply after approval.':
+    'Thay đổi của bạn được gửi tới quản trị viên dưới dạng yêu cầu thay đổi và chỉ áp dụng sau khi được duyệt.',
+  'Change request sent, waiting for an administrator to approve it.':
+    'Đã gửi yêu cầu thay đổi, chờ quản trị viên duyệt',
+
+  // New navigation entries
+  'Access statistics': 'Thống kê truy cập',
+  Events: 'Sự kiện',
+  'Area permissions': 'Phân quyền khu vực',
+  Review: 'Xét duyệt',
+  Reviews: 'Xét duyệt',
+  'Change requests': 'Yêu cầu thay đổi',
+  Feedback: 'Phản hồi',
+  Monitoring: 'Giám sát',
+  'Route history': 'Lịch sử lộ trình',
+  'Error log': 'Nhật ký lỗi',
+
+  // Export (Excel / PDF)
+  'Export Excel': 'Xuất Excel',
+  'Export PDF': 'Xuất PDF',
+  'Choose "Save as PDF" as the printer to download the report.':
+    'Chọn máy in "Lưu dưới dạng PDF" (Save as PDF) để tải báo cáo.',
+  'Print / Save as PDF': 'In / Lưu PDF',
+  'Generated at': 'Thời điểm xuất',
+  Filters: 'Bộ lọc',
+  None: 'Không có',
+  Summary: 'Tổng hợp',
+  'Rows exported': 'Số dòng đã xuất',
+  Records: 'Số bản ghi',
+  'Only the first {cap} of {total} rows were exported. Narrow the filters.':
+    'Chỉ xuất {cap} trên tổng số {total} dòng. Hãy thu hẹp bộ lọc.',
+  'Time (UTC+7)': 'Thời gian (UTC+7)',
+  Count: 'Số lượng',
+  Date: 'Ngày',
+  'By day': 'Theo ngày',
+  Time: 'Thời gian',
+  User: 'Người dùng',
+  Guest: 'Khách',
+  Platform: 'Nền tảng',
+  'All platforms': 'Tất cả nền tảng',
+  Building: 'Tòa nhà',
+  'All buildings': 'Tất cả tòa nhà',
+  Period: 'Khoảng thời gian',
+  Approve: 'Duyệt',
+  Reject: 'Từ chối',
+  'Approved.': 'Đã duyệt.',
+  'Rejected.': 'Đã từ chối.',
+  'Note (optional)': 'Ghi chú (không bắt buộc)',
+  'Reason for rejection': 'Lý do từ chối',
+  'A note is required to reject.': 'Cần nhập ghi chú khi từ chối.',
+  'The note must be at most 1000 characters.': 'Ghi chú tối đa 1000 ký tự.',
+  'Admin note': 'Ghi chú của quản trị viên',
+  'Review note': 'Ghi chú duyệt',
+  Location: 'Địa điểm',
+
+  // Access statistics
+  'How people search and navigate the campus with the app.':
+    'Cách người dùng tìm kiếm và chỉ đường trong khuôn viên bằng ứng dụng.',
+  Searches: 'Lượt tìm kiếm',
+  Navigations: 'Lượt chỉ đường',
+  Arrivals: 'Lượt đến nơi',
+  Cancellations: 'Lượt hủy',
+  'Arrival rate': 'Tỷ lệ đến nơi',
+  'Arrivals / navigations': 'Lượt đến nơi / lượt chỉ đường',
+  'Unique users': 'Người dùng khác nhau',
+  'Guest sessions': 'Phiên khách',
+  '{count} cancelled': '{count} lượt hủy',
+  'Top destinations': 'Điểm đến phổ biến',
+  'Top searches': 'Từ khóa tìm nhiều',
+  Destination: 'Điểm đến',
+  'Search query': 'Từ khóa',
+  'By hour': 'Theo giờ',
+  'Hour (UTC+7)': 'Giờ (UTC+7)',
+  'Navigations started': 'Lượt bắt đầu chỉ đường',
+  'By platform': 'Theo nền tảng',
+  'Activity by day': 'Hoạt động theo ngày',
+  'Searches, navigations started and arrivals per day (UTC+7).':
+    'Lượt tìm kiếm, bắt đầu chỉ đường và đến nơi mỗi ngày (UTC+7).',
+  'Peak hours': 'Giờ cao điểm',
+  'Busiest hour: {hour} ({count} navigations).': 'Đông nhất lúc {hour} ({count} lượt chỉ đường).',
+  'Navigations started per hour of day (UTC+7).':
+    'Số lượt bắt đầu chỉ đường theo giờ trong ngày (UTC+7).',
+  'Navigations by hour': 'Lượt chỉ đường theo giờ',
+  'No activity in this period': 'Không có hoạt động trong khoảng này',
+  'Nobody searched or navigated with the app for these filters.':
+    'Không có lượt tìm kiếm hay chỉ đường nào khớp bộ lọc.',
+
+  // Route history (navigation logs)
+  'Searches and AR navigations recorded by the app.':
+    'Các lượt tìm kiếm và chỉ đường AR do ứng dụng ghi lại.',
+  Event: 'Sự kiện',
+  'All events': 'Tất cả sự kiện',
+  'Navigation started': 'Bắt đầu chỉ đường',
+  Arrived: 'Đã đến nơi',
+  Cancelled: 'Đã hủy',
+  'Distance (m)': 'Quãng đường (m)',
+  'Duration (s)': 'Thời gian (giây)',
+  'Distance / duration': 'Quãng đường / thời gian',
+  Session: 'Phiên',
+  'No route history': 'Chưa có lịch sử lộ trình',
+  'No search or navigation matches these filters.':
+    'Không có lượt tìm kiếm hay chỉ đường nào khớp bộ lọc.',
+
+  // Error log
+  'Errors reported by the mobile app, the API and the assistant.':
+    'Lỗi do ứng dụng di động, API và trợ lý AI gửi về.',
+  'Error details': 'Chi tiết lỗi',
+  Message: 'Thông điệp',
+  Context: 'Ngữ cảnh',
+  'App version': 'Phiên bản ứng dụng',
+  'Resolved by': 'Người xử lý',
+  'Stack trace': 'Stack trace',
+  'No stack trace was sent.': 'Không có stack trace.',
+  'Mark as resolved (untick to reopen)': 'Đánh dấu đã xử lý (bỏ chọn để mở lại)',
+  Level: 'Mức độ',
+  'All levels': 'Tất cả mức độ',
+  'All sources': 'Tất cả nguồn',
+  'Total errors': 'Tổng số lỗi',
+  Resolved: 'Đã xử lý',
+  Unresolved: 'Chưa xử lý',
+  'By source': 'Theo nguồn',
+  'Message or context': 'Thông điệp hoặc ngữ cảnh',
+  'No errors': 'Không có lỗi',
+  'No error matches these filters.': 'Không có lỗi nào khớp bộ lọc.',
+
+  // Feedback
+  'Ratings and comments sent from the mobile app.':
+    'Đánh giá và góp ý người dùng gửi từ ứng dụng di động.',
+  Rating: 'Đánh giá',
+  'All ratings': 'Tất cả mức đánh giá',
+  'Total feedback': 'Tổng số phản hồi',
+  'Average rating': 'Điểm trung bình',
+  New: 'Mới',
+  Reviewed: 'Đã xem',
+  Comment: 'Nội dung',
+  'By rating': 'Theo số sao',
+  'By category': 'Theo danh mục',
+  '{count} of 5 stars': '{count} trên 5 sao',
+  'Update status': 'Cập nhật trạng thái',
+  '{count} feedback': '{count} phản hồi',
+  'Waiting for review': 'Chờ xem xét',
+  '(no comment)': '(không có nội dung)',
+  'AI assistant': 'Trợ lý AI',
+  Navigation: 'Chỉ đường',
+  Application: 'Ứng dụng',
+  Other: 'Khác',
+  'No feedback': 'Chưa có phản hồi',
+  'No feedback matches these filters.': 'Không có phản hồi nào khớp bộ lọc.',
+
+  // Events
+  'Campus events shown in the app after an administrator publishes them.':
+    'Sự kiện trong khuôn viên, hiển thị trên ứng dụng sau khi quản trị viên đăng.',
+  'Add event': 'Thêm sự kiện',
+  'Edit event': 'Sửa sự kiện',
+  'Delete event': 'Xóa sự kiện',
+  'Delete event?': 'Xóa sự kiện?',
+  Title: 'Tiêu đề',
+  'Location note': 'Ghi chú địa điểm',
+  'e.g. Ground-floor lobby': 'vd: Sảnh tầng trệt',
+  Starts: 'Bắt đầu',
+  Ends: 'Kết thúc',
+  'Times use this computer’s time zone and are stored in UTC.':
+    'Thời gian theo múi giờ của máy này và được lưu dưới dạng UTC.',
+  'Publish now (skip review)': 'Đăng ngay (bỏ qua bước duyệt)',
+  '— No specific room —': '— Không chọn phòng —',
+  'Rooms could not be loaded.': 'Không tải được danh sách phòng.',
+  'Editing a published event moves it back to draft until it is reviewed again.':
+    'Sửa sự kiện đã đăng sẽ đưa sự kiện về bản nháp cho tới khi được duyệt lại.',
+  'Happening now': 'Đang diễn ra',
+  'Submit for review': 'Gửi duyệt',
+  'Submit for review?': 'Gửi duyệt sự kiện?',
+  'An administrator will approve or reject it.': 'Quản trị viên sẽ duyệt hoặc từ chối.',
+  'Submitted for review.': 'Đã gửi duyệt.',
+  Draft: 'Bản nháp',
+  'Pending review': 'Chờ duyệt',
+  Published: 'Đã đăng',
+  Rejected: 'Bị từ chối',
+  Approved: 'Đã duyệt',
+  'Title is required.': 'Vui lòng nhập tiêu đề.',
+  'Choose a building.': 'Vui lòng chọn tòa nhà.',
+  'Start time is required.': 'Vui lòng nhập thời gian bắt đầu.',
+  'End time is required.': 'Vui lòng nhập thời gian kết thúc.',
+  'The end time must be after the start time.': 'Thời gian kết thúc phải sau thời gian bắt đầu.',
+  'No events': 'Chưa có sự kiện',
+  'Create an event and submit it for review to show it in the app.':
+    'Tạo sự kiện và gửi duyệt để hiển thị trên ứng dụng.',
+
+  // Reviews & change requests
+  'Approve or reject content proposed by support staff before it is published.':
+    'Duyệt hoặc từ chối nội dung do nhân viên hỗ trợ đề xuất trước khi đăng.',
+  'Events pending review': 'Sự kiện chờ duyệt',
+  'Created by': 'Người tạo',
+  'New building': 'Tòa nhà mới',
+  'Building update': 'Cập nhật tòa nhà',
+  'Requested by {name} · {date}': 'Gửi bởi {name} · {date}',
+  'Reviewed by {name} · {date}': 'Duyệt bởi {name} · {date}',
+  'Proposed changes': 'Thay đổi đề xuất',
+  Field: 'Trường',
+  Current: 'Hiện tại',
+  Proposed: 'Đề xuất',
+  Changed: 'Có thay đổi',
+  'Nothing to review': 'Không có gì cần duyệt',
+  'There are no change requests with this status.':
+    'Không có yêu cầu thay đổi nào ở trạng thái này.',
+  'No event is waiting for review.': 'Không có sự kiện nào chờ duyệt.',
+  'Building changes you proposed and their review status.':
+    'Các thay đổi tòa nhà bạn đã đề xuất và trạng thái duyệt.',
+  'Building edits you save are sent here and apply only after an administrator approves them.':
+    'Chỉnh sửa tòa nhà bạn lưu sẽ được gửi vào đây và chỉ áp dụng khi quản trị viên duyệt.',
+  'Cancel this request?': 'Hủy yêu cầu này?',
+  'The administrator will no longer see it.': 'Quản trị viên sẽ không còn thấy yêu cầu này.',
+  'Cancel request': 'Hủy yêu cầu',
+  'Request cancelled.': 'Đã hủy yêu cầu.',
+  'No change requests': 'Chưa có yêu cầu thay đổi',
+  'Edit a building in your areas to propose a change.':
+    'Sửa một tòa nhà trong khu vực của bạn để đề xuất thay đổi.',
+
+  // Area permissions
+  'Support employees may edit only the campuses and buildings assigned to them.':
+    'Nhân viên hỗ trợ chỉ được chỉnh sửa các cơ sở và tòa nhà được phân công.',
+  'Assign area': 'Phân công khu vực',
+  '{count} areas': '{count} khu vực',
+  'Remove {name}': 'Gỡ {name}',
+  'Remove this area?': 'Gỡ khu vực này?',
+  'The employee will no longer be able to edit it.':
+    'Nhân viên sẽ không thể chỉnh sửa khu vực này nữa.',
+  Remove: 'Gỡ',
+  'Area removed.': 'Đã gỡ khu vực.',
+  '— Choose an employee —': '— Chọn nhân viên —',
+  '— Choose a campus —': '— Chọn cơ sở —',
+  '— Choose a building —': '— Chọn tòa nhà —',
+  'The employee may then edit buildings, floors, rooms, gates and events there.':
+    'Nhân viên sẽ được sửa tòa nhà, tầng, phòng, cổng và sự kiện trong khu vực này.',
+  'There is no active Employee account yet.': 'Chưa có tài khoản Nhân viên nào đang hoạt động.',
+  'Area type': 'Loại khu vực',
+  'Whole campus': 'Toàn bộ cơ sở',
+  'Single building': 'Một tòa nhà',
+  'Choose an employee.': 'Vui lòng chọn nhân viên.',
+  'Choose a campus.': 'Vui lòng chọn cơ sở.',
+  'Assigned areas': 'Khu vực phụ trách',
+  'Campuses and buildings this employee may edit.': 'Các cơ sở và tòa nhà nhân viên này được sửa.',
+  'Only active accounts can be assigned areas.':
+    'Chỉ tài khoản đang hoạt động mới được phân công khu vực.',
+  'No areas assigned': 'Chưa phân công khu vực',
+  'Assign a campus or building to an Employee account so they can edit it.':
+    'Phân công cơ sở hoặc tòa nhà cho tài khoản Nhân viên để họ chỉnh sửa.',
+  'This employee can view buildings but cannot edit any of them.':
+    'Nhân viên này xem được tòa nhà nhưng chưa sửa được tòa nhà nào.',
+
+  // Dashboard
+  'Needs attention': 'Cần xử lý',
+  'Unresolved errors': 'Lỗi chưa xử lý',
+  'Last 30 days': '30 ngày gần nhất',
+  'New feedback': 'Phản hồi mới',
+  'Average rating {rating} / 5': 'Điểm trung bình {rating} / 5',
+  'Pending reviews': 'Chờ duyệt',
+  'Building changes and events': 'Thay đổi tòa nhà và sự kiện',
 };

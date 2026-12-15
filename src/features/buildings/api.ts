@@ -9,6 +9,7 @@ import {
 import { queryKeys } from '@/services/query-keys';
 import type {
   BuildingInput,
+  BuildingSaveResult,
   Entrance,
   EntranceInput,
   Floor,
@@ -37,8 +38,9 @@ export function useBuilding(id: string) {
 }
 
 /** Floors of a building with their rooms (rooms are fetched in parallel). */
-export function useBuildingStructure(buildingId: string) {
+export function useBuildingStructure(buildingId: string, enabled = true) {
   return useQuery({
+    enabled: enabled && !!buildingId,
     queryKey: queryKeys.buildings.structure(buildingId),
     queryFn: async ({ signal }): Promise<FloorWithRooms[]> => {
       const floors = await floorsService.list(buildingId, signal);
@@ -62,14 +64,33 @@ function useInvalidateBuildings() {
   };
 }
 
+/**
+ * Admin saves apply directly. An Employee's save is answered with 202 + a change request
+ * (nothing changed yet), so only the change-request lists are refreshed then.
+ */
 export function useSaveBuilding() {
   const invalidate = useInvalidateBuildings();
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, body, ownerId }: { id?: string; body: BuildingInput; ownerId: string }) =>
+    mutationFn: ({
+      id,
+      body,
+      ownerId,
+    }: {
+      id?: string;
+      body: BuildingInput;
+      ownerId: string;
+    }): Promise<BuildingSaveResult> =>
       id
         ? buildingsService.update(id, body)
         : buildingsService.create({ ...body, userId: ownerId }),
-    onSuccess: invalidate,
+    onSuccess: (result) => {
+      if (result.kind === 'change-request') {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.changeRequests.all });
+      } else {
+        invalidate();
+      }
+    },
   });
 }
 

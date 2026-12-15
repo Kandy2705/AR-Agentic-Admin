@@ -1,4 +1,4 @@
-import type { User } from '@/types/api';
+import type { Role, User } from '@/types/api';
 
 const STORAGE_KEY = 'agentic-admin-session';
 
@@ -7,11 +7,16 @@ export interface StoredSession {
   expiresAt: string | null;
 }
 
-/** Only an active Admin with an ID may use this portal. The backend remains the security boundary. */
+/** Roles that may use this portal: Admin (everything) and Employee (support staff, limited pages). */
+export const STAFF_ROLES: readonly Role[] = ['Admin', 'Employee'];
+export const ADMIN_ONLY: readonly Role[] = ['Admin'];
+
+/** Only an active Admin or Employee with an ID may use this portal. The backend remains the security boundary. */
 export function canAccess(user: User | null | undefined): user is User & { id: string } {
   return (
     !!user &&
-    user.role === 'Admin' &&
+    !!user.role &&
+    STAFF_ROLES.includes(user.role) &&
     user.isActive === true &&
     typeof user.id === 'string' &&
     user.id.length > 0

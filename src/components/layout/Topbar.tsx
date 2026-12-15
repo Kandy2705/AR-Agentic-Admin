@@ -42,9 +42,11 @@ export function Topbar({ title, menuExpanded, onToggleMenu }: TopbarProps) {
           <Avatar name={user.name} src={user.avatarUrl} />
           <span className="hidden leading-tight md:block">
             <strong className="block max-w-40 truncate text-[13px] font-semibold">
-              {user.name || 'Admin'}
+              {user.name || user.email || '—'}
             </strong>
-            <span className="text-xs text-muted">{t('Administrator')}</span>
+            <span className="text-xs text-muted">
+              {user.role === 'Admin' ? t('Administrator') : t('Support staff')}
+            </span>
           </span>
         </Link>
       </div>

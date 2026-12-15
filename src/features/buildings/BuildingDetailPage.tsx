@@ -23,6 +23,8 @@ import { DetailList } from '@/components/ui/DetailList';
 import { IconButton } from '@/components/ui/IconButton';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState, QueryView } from '@/components/ui/states';
+import { Notice } from '@/components/ui/Notice';
+import { useBuildingAccess } from '@/features/auth/areas';
 import { BuildingLocationMap, type MapReference } from '@/features/map';
 import { useI18n } from '@/i18n/context';
 import { distanceMeters, fromEnu, latLngOf, unityToEnu, type LatLng } from '@/lib/geo';
@@ -93,6 +95,9 @@ export default function BuildingDetailPage() {
   const origin = useMemo(() => latLngOf(latitude, longitude), [latitude, longitude]);
   const rooms = useMemo(() => roomReferences(structure.data, origin), [structure.data, origin]);
   const gates = useMemo(() => entranceReferences(entrances.data), [entrances.data]);
+  // Employees may only change buildings in their assigned areas (the server enforces it too).
+  const access = useBuildingAccess();
+  const readOnly = !access.canManage(building.data);
 
   return (
     <>
@@ -106,11 +111,19 @@ export default function BuildingDetailPage() {
         }
       />
 
+      {building.data && readOnly && !access.loading && (
+        <Notice className="mb-4">
+          {t('You can view this building, but it is outside your assigned areas.')}
+        </Notice>
+      )}
+
       <QueryView query={building}>
         {(data) => (
           <BuildingInfo
             id={id}
             building={data}
+            readOnly={readOnly}
+            canDelete={access.canDelete}
             onEdit={() => setEditing({ kind: 'building', building: data })}
           />
         )}
@@ -129,6 +142,7 @@ export default function BuildingDetailPage() {
             actions={
               <Button
                 icon={<MapPinned />}
+                disabled={readOnly}
                 onClick={() =>
                   building.data && setEditing({ kind: 'building', building: building.data })
                 }
@@ -159,6 +173,7 @@ export default function BuildingDetailPage() {
         buildingId={id}
         query={entrances}
         origin={origin}
+        readOnly={readOnly}
         onEdit={(entrance) => setEditing({ kind: 'entrance', entrance })}
       />
 
@@ -172,7 +187,12 @@ export default function BuildingDetailPage() {
           }
           description={t('Indoor navigation structure and AR local coordinates.')}
           actions={
-            <Button variant="primary" icon={<Plus />} onClick={() => setEditing({ kind: 'floor' })}>
+            <Button
+              variant="primary"
+              icon={<Plus />}
+              disabled={readOnly}
+              onClick={() => setEditing({ kind: 'floor' })}
+            >
               {t('Add floor')}
             </Button>
           }
@@ -186,6 +206,7 @@ export default function BuildingDetailPage() {
                     key={entry.floor.id ?? entry.floor.floorNumber}
                     buildingId={id}
                     entry={entry}
+                    readOnly={readOnly}
                     onEditFloor={(floor) => setEditing({ kind: 'floor', floor })}
                     onEditRoom={(floorId, room) => setEditing({ kind: 'room', floorId, room })}
                   />
@@ -239,10 +260,14 @@ export default function BuildingDetailPage() {
 function BuildingInfo({
   id,
   building,
+  readOnly,
+  canDelete,
   onEdit,
 }: {
   id: string;
   building: Building;
+  readOnly: boolean;
+  canDelete: boolean;
   onEdit: () => void;
 }) {
   const { t } = useI18n();
@@ -273,23 +298,25 @@ function BuildingInfo({
           <p className="mt-1 whitespace-pre-wrap">{building.content || '—'}</p>
         </div>
         <div className="flex flex-wrap gap-2 border-t border-line pt-5">
-          <Button variant="primary" icon={<Pencil />} onClick={onEdit}>
+          <Button variant="primary" icon={<Pencil />} disabled={readOnly} onClick={onEdit}>
             {t('Edit building')}
           </Button>
-          <Button
-            variant="danger-outline"
-            icon={<Trash2 />}
-            onClick={() =>
-              void runConfirmed({
-                title: t('Delete building?'),
-                description: `${building.name ?? ''}. ${t('This action cannot be undone.')}`,
-                run: () => remove.mutateAsync(id),
-                onDone: () => navigate('/buildings'),
-              })
-            }
-          >
-            {t('Delete')}
-          </Button>
+          {canDelete && (
+            <Button
+              variant="danger-outline"
+              icon={<Trash2 />}
+              onClick={() =>
+                void runConfirmed({
+                  title: t('Delete building?'),
+                  description: `${building.name ?? ''}. ${t('This action cannot be undone.')}`,
+                  run: () => remove.mutateAsync(id),
+                  onDone: () => navigate('/buildings'),
+                })
+              }
+            >
+              {t('Delete')}
+            </Button>
+          )}
           {hasCoordinates ? (
             <a
               className={buttonClasses()}
@@ -314,12 +341,15 @@ function EntrancesSection({
   buildingId,
   query,
   origin,
+  readOnly,
   onEdit,
 }: {
   buildingId: string;
   query: ReturnType<typeof useEntrances>;
   /** Building point, for the distance column. */
   origin: LatLng | null;
+  /** Outside the Employee's areas: no writes. */
+  readOnly: boolean;
   onEdit: (entrance?: Entrance) => void;
 }) {
   const { t, formatNumber } = useI18n();
@@ -360,7 +390,8 @@ function EntrancesSection({
       header: t('Actions'),
       className: 'w-px text-right',
       cell: (entrance) =>
-        entrance.id && (
+        entrance.id &&
+        !readOnly && (
           <div className="flex justify-end gap-1">
             {!entrance.isPrimary && (
               <IconButton
@@ -406,7 +437,7 @@ function EntrancesSection({
           'A building can have several gates. The app guides users to the nearest gate; the primary gate is the default destination.',
         )}
         actions={
-          <Button variant="primary" icon={<Plus />} onClick={() => onEdit()}>
+          <Button variant="primary" icon={<Plus />} disabled={readOnly} onClick={() => onEdit()}>
             {t('Add gate')}
           </Button>
         }
@@ -458,11 +489,13 @@ function VerifiedBadge({ verified }: { verified: boolean }) {
 function FloorSection({
   buildingId,
   entry: { floor, rooms },
+  readOnly,
   onEditFloor,
   onEditRoom,
 }: {
   buildingId: string;
   entry: FloorWithRooms;
+  readOnly: boolean;
   onEditFloor: (floor: Floor) => void;
   onEditRoom: (floorId: string, room?: Room) => void;
 }) {
@@ -507,7 +540,8 @@ function FloorSection({
       header: t('Actions'),
       className: 'w-px text-right',
       cell: (room) =>
-        room.id && (
+        room.id &&
+        !readOnly && (
           <div className="flex justify-end gap-1">
             <IconButton
               label={t('Edit room')}
@@ -547,26 +581,30 @@ function FloorSection({
           <VerifiedBadge verified={floor.verified} />
           <SourceLink url={floor.floorPlanUrl} label={t('Floor plan')} />
           <SourceLink url={floor.sourceUrl} label={t('Source')} />
-          <Button size="sm" icon={<Plus />} onClick={() => onEditRoom(floorId)}>
-            {t('Add room')}
-          </Button>
-          <IconButton
-            label={t('Edit floor')}
-            icon={<Pencil />}
-            onClick={() => onEditFloor(floor)}
-          />
-          <IconButton
-            label={t('Delete floor')}
-            icon={<Trash2 />}
-            tone="danger"
-            onClick={() =>
-              void runConfirmed({
-                title: t('Delete floor?'),
-                description: `${floorName}. ${t('This also deletes rooms on this floor.')}`,
-                run: () => deleteFloor.mutateAsync(floorId),
-              })
-            }
-          />
+          {!readOnly && (
+            <>
+              <Button size="sm" icon={<Plus />} onClick={() => onEditRoom(floorId)}>
+                {t('Add room')}
+              </Button>
+              <IconButton
+                label={t('Edit floor')}
+                icon={<Pencil />}
+                onClick={() => onEditFloor(floor)}
+              />
+              <IconButton
+                label={t('Delete floor')}
+                icon={<Trash2 />}
+                tone="danger"
+                onClick={() =>
+                  void runConfirmed({
+                    title: t('Delete floor?'),
+                    description: `${floorName}. ${t('This also deletes rooms on this floor.')}`,
+                    run: () => deleteFloor.mutateAsync(floorId),
+                  })
+                }
+              />
+            </>
+          )}
         </div>
       </div>
       <DataTable

@@ -4,7 +4,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { useI18n } from '@/i18n/context';
 import { cn } from '@/lib/cn';
 import { Brand } from './Brand';
-import { NAVIGATION } from './navigation';
+import { homePath, navigationFor } from './navigation';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -14,7 +14,9 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed, mobileOpen, onNavigate }: SidebarProps) {
   const { t } = useI18n();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
+  const groups = navigationFor(user?.role);
+  const isAdmin = user?.role === 'Admin';
 
   return (
     <aside
@@ -26,7 +28,7 @@ export function Sidebar({ collapsed, mobileOpen, onNavigate }: SidebarProps) {
       )}
     >
       <NavLink
-        to="/dashboard"
+        to={homePath(user?.role)}
         onClick={onNavigate}
         className="flex h-16 shrink-0 items-center px-5 text-white"
         aria-label="Agentic AR"
@@ -35,7 +37,7 @@ export function Sidebar({ collapsed, mobileOpen, onNavigate }: SidebarProps) {
       </NavLink>
 
       <nav aria-label={t('Main navigation')} className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
-        {NAVIGATION.map((group) => (
+        {groups.map((group) => (
           <div key={group.label}>
             <h2
               className={cn(
@@ -82,7 +84,9 @@ export function Sidebar({ collapsed, mobileOpen, onNavigate }: SidebarProps) {
           <ShieldCheck className="size-5 shrink-0 text-emerald-400" aria-hidden />
           <span className="leading-tight">
             <span className="block text-[13px] text-white">{t('Session verified')}</span>
-            <span className="text-[11px] tracking-wider text-slate-500">ADMIN ACCESS</span>
+            <span className="text-[11px] tracking-wider text-slate-500">
+              {isAdmin ? 'ADMIN ACCESS' : 'STAFF ACCESS'}
+            </span>
           </span>
         </div>
         <button

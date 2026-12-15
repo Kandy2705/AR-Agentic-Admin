@@ -63,7 +63,20 @@ describe('ApiClient', () => {
     const onUnauthorized = vi.fn();
     c.onUnauthorized = onUnauthorized;
     await expect(c.request('/admin/users')).rejects.toMatchObject({ status });
-    expect(onUnauthorized).toHaveBeenCalledWith(status);
+    expect(onUnauthorized).toHaveBeenCalledWith(status, '/admin/users');
+  });
+
+  it('reports the HTTP status for accepted (202) answers', async () => {
+    const c = client(
+      async () =>
+        new Response(JSON.stringify({ success: true, data: { id: 'cr-1' }, message: 'queued' }), {
+          status: 202,
+        }),
+    );
+    await expect(c.requestWithStatus('/buildings', { method: 'POST', body: {} })).resolves.toEqual({
+      status: 202,
+      data: { id: 'cr-1' },
+    });
   });
 
   it('ignores stale responses after the session changed', async () => {

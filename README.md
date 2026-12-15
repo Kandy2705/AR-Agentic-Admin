@@ -34,7 +34,12 @@ File `.env` chỉ chứa **địa chỉ API công khai**:
 ADMIN_API_BASE_URL=https://ar-agentic-bscygtc7gdf7b4ga.southeastasia-01.azurewebsites.net
 ```
 
-Đăng nhập bằng một tài khoản **Admin** đang hoạt động. Sau khi đăng nhập, ứng dụng gọi `GET /api/v1/users/me`. Tài khoản Customer, Employee, tài khoản bị khóa hoặc không xác định được sẽ không vào được.
+Đăng nhập bằng một tài khoản **Admin** hoặc **Employee** (nhân viên hỗ trợ) đang hoạt động. Sau khi đăng nhập, ứng dụng gọi `GET /api/v1/users/me` (và kiểm tra lại mỗi 60 giây). Tài khoản Customer, tài khoản bị khóa hoặc không xác định được sẽ không vào được.
+
+- **Admin** thấy mọi trang.
+- **Employee** chỉ thấy Thống kê truy cập, Tòa nhà, Sự kiện, Yêu cầu thay đổi, Hỗ trợ và Tài khoản. Mở thẳng URL của trang chỉ dành cho Admin sẽ hiện thông báo không có quyền. Nút sửa bị khóa với tòa nhà ngoài khu vực được phân công (`GET /users/me/areas`). Khi Employee lưu tòa nhà, API trả `202` và thay đổi trở thành yêu cầu chờ Admin duyệt.
+
+Với `npm run dev:mock`, mọi mật khẩu đều đăng nhập được (trừ `wrong`): email chứa `employee` (ví dụ `employee@example.test`) là Employee demo, được phân công tòa B9 và Campus 2; email khác (ví dụ `admin@example.test`) là Admin.
 
 ## Scripts
 
@@ -55,13 +60,16 @@ src/
   app/            App, providers, router, route guards
   components/
     layout/       Sidebar, Topbar, AppLayout, navigation config
-    ui/           Button, Card, Dialog, DataTable, Pagination, form fields…
+    ui/           Button, Card, Dialog, DataTable, Pagination, StatCard, filters, form fields…
+    charts/       Biểu đồ SVG/CSS (cột, đường, thanh) kèm bảng dữ liệu cho trình đọc màn hình
+    report/       Nút Xuất Excel / Xuất PDF và bản in (window.print)
     feedback/     Toast, Confirm dialog, useNotify, useConfirmedAction
   features/       Mỗi module một thư mục: Page + api.ts (hooks) + schema.ts + dialogs
     auth/  dashboard/  users/  buildings/  support/  chats/  account/
+    statistics/  navigation-logs/  error-logs/  feedback/  events/  reviews/  areas/
   services/       Remote API client theo module và query keys
-  lib/            http/api-client.ts, utils, csv, validation, errors
-  hooks/          useDialogForm, useLocalTable
+  lib/            http/api-client.ts, utils, csv, xlsx (ghi .xlsx không cần thư viện), report, validation, errors
+  hooks/          useDialogForm, useLocalTable, useUrlFilters
   i18n/           I18nProvider, từ điển tiếng Việt (test kiểm tra không thiếu key)
   types/api.ts    DTO khớp với backend
   test/           setup và mock backend

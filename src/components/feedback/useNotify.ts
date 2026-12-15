@@ -10,7 +10,8 @@ export function useNotify() {
   const { t } = useI18n();
   return useMemo(
     () => ({
-      success: (key: string) => toast.success(t(key)),
+      success: (key: string, vars?: Record<string, string | number>) => toast.success(t(key, vars)),
+      warning: (key: string, vars?: Record<string, string | number>) => toast.warning(t(key, vars)),
       saved: () => toast.success(t('Saved successfully.')),
       deleted: () => toast.success(t('Deleted successfully.')),
       error: (error: unknown) => {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import { useMyAreas } from '@/features/auth/areas';
 import { useI18n } from '@/i18n/context';
 import { cn } from '@/lib/cn';
 import { pageTitle } from './navigation';
@@ -24,6 +25,8 @@ export function AppLayout() {
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
   const title = pageTitle(pathname);
+  // Employees: load their assigned areas once per session (used to disable building writes).
+  useMyAreas();
 
   useEffect(() => {
     document.title = `${t(title)} | Agentic AR`;
