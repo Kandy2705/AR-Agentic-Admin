@@ -3,6 +3,7 @@
  * Fictional data only — never shipped (tests are excluded from the build).
  */
 import type {
+  ChatbotStatus,
   AreaAssignment,
   Building,
   Campus,
@@ -826,6 +827,9 @@ export function createMockFetch(state: MockState): typeof fetch {
       return forbidden();
     }
 
+    // ---- Assistant monitor (fictional numbers) -----------------------------------------
+    if (path === '/admin/chatbot/status') return json(MOCK_CHATBOT_STATUS);
+
     // ---- Statistics & route history -------------------------------------------------
     const navLogs = () => {
       const r = range();
@@ -1496,3 +1500,77 @@ export function createMockFetch(state: MockState): typeof fetch {
     return json(null, 404, `Unknown mock endpoint: ${method} ${path}`);
   };
 }
+
+/** Fictional `/admin/chatbot/status` body for the offline demo and tests. */
+export const MOCK_CHATBOT_STATUS: ChatbotStatus = {
+  configured: true,
+  reachable: true,
+  error: null,
+  stats: {
+    started_at: '2026-12-17T01:00:00Z',
+    now: '2026-12-18T05:00:00Z',
+    config: {
+      llm_model: 'openai/gpt-oss-120b',
+      embedding_model: 'jina-embeddings-v3',
+      top_k: 5,
+      min_similarity: 0.25,
+      rrf_k: 60,
+      llm_timeout: 8,
+      embedding_timeout: 4,
+      cache_seconds: 300,
+      items: 58,
+    },
+    llm: {
+      key_set: true,
+      last_ok: '2026-12-18T04:58:00Z',
+      last_error: 'HTTPStatusError 429 at 2026-12-17T09:00:00Z',
+      calls: 30,
+      failures: 1,
+      prompt_tokens: 18000,
+      completion_tokens: 2400,
+      rate_limit: {
+        requests_limit: 1000,
+        requests_remaining: 970,
+        requests_reset: '2m52s',
+        tokens_limit: 8000,
+        tokens_remaining: 7400,
+        tokens_reset: '4.5s',
+        updated_at: '2026-12-18T04:58:00Z',
+      },
+    },
+    embedding: {
+      key_set: true,
+      cached: 58,
+      last_ok: '2026-12-18T04:58:00Z',
+      last_error: null,
+      calls: 32,
+      tokens: 9100,
+      last_top_similarity: [0.626, 0.57, 0.569],
+      last_matches: 42,
+    },
+    answers: { questions: 40, model: 29, bm25: 1, guide: 10, error: 0 },
+    latency_ms: { count: 40, avg: 1500, p50: 1400, p95: 2100, max: 6900 },
+    daily: [
+      {
+        date: '2026-12-17',
+        questions: 15,
+        model: 10,
+        bm25: 1,
+        guide: 4,
+        error: 0,
+        llm_tokens: 7000,
+        embedding_tokens: 6000,
+      },
+      {
+        date: '2026-12-18',
+        questions: 25,
+        model: 19,
+        bm25: 0,
+        guide: 6,
+        error: 0,
+        llm_tokens: 13400,
+        embedding_tokens: 3100,
+      },
+    ],
+  },
+};

@@ -46,6 +46,9 @@ export const queryKeys = {
     list: (params: HistoryListParams) => ['chats', 'list', params] as const,
     messages: (id: string) => ['chats', 'messages', id] as const,
   },
+  chatbot: {
+    status: ['chatbot', 'status'] as const,
+  },
   statistics: {
     all: ['statistics'] as const,
     navigation: (params: NavigationStatisticsParams) =>
