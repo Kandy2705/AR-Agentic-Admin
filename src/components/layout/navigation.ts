@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Bot,
   Bug,
   Building2,
   CalendarDays,
@@ -81,7 +82,10 @@ export const NAVIGATION: NavGroup[] = [
   },
   {
     label: 'AI management',
-    items: [{ to: '/chats', label: 'Chat histories', icon: MessagesSquare }],
+    items: [
+      { to: '/chatbot', label: 'Assistant monitor', icon: Bot },
+      { to: '/chats', label: 'Chat histories', icon: MessagesSquare },
+    ],
   },
   {
     label: 'Account',

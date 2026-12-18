@@ -77,6 +77,7 @@ export const createAppRouter = () =>
             { path: 'error-logs', lazy: page(() => import('@/features/error-logs/ErrorLogsPage')) },
             { path: 'chats', lazy: page(() => import('@/features/chats/ChatsPage')) },
             { path: 'chats/:id', lazy: page(() => import('@/features/chats/ChatDetailPage')) },
+            { path: 'chatbot', lazy: page(() => import('@/features/chatbot/ChatbotPage')) },
           ],
         },
         { path: '*', element: <NotFoundPage /> },

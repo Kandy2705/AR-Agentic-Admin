@@ -562,3 +562,80 @@ export interface AreaAssignmentInput {
   campusId?: string;
   buildingId?: string;
 }
+
+// ---- Assistant monitor (GET /admin/chatbot/status) -------------------------------------
+
+/** Who wrote a reply: the language model, BM25 (fallback), the guide text, or the service failed. */
+export const CHATBOT_OUTCOMES = ['model', 'bm25', 'guide', 'error'] as const;
+export type ChatbotOutcome = (typeof CHATBOT_OUTCOMES)[number];
+
+/** Groq rate-limit headers of the latest call: requests per day and tokens per minute. */
+export interface ChatbotRateLimit {
+  requests_limit: number | string | null;
+  requests_remaining: number | string | null;
+  requests_reset: string | null;
+  tokens_limit: number | string | null;
+  tokens_remaining: number | string | null;
+  tokens_reset: string | null;
+  updated_at: string;
+}
+
+export interface ChatbotDay extends Record<ChatbotOutcome, number> {
+  date: string;
+  questions: number;
+  llm_tokens: number;
+  embedding_tokens: number;
+}
+
+/** The assistant service's own `/stats` body (snake_case), counted since it last started. */
+export interface ChatbotStats {
+  started_at: string;
+  now: string;
+  config: {
+    llm_model: string;
+    embedding_model: string;
+    top_k: number;
+    min_similarity: number;
+    rrf_k: number;
+    llm_timeout: number;
+    embedding_timeout: number;
+    cache_seconds: number;
+    items: number;
+  };
+  llm: {
+    key_set: boolean;
+    last_ok: string | null;
+    last_error: string | null;
+    calls: number;
+    failures: number;
+    prompt_tokens: number;
+    completion_tokens: number;
+    rate_limit: ChatbotRateLimit | null;
+  };
+  embedding: {
+    key_set: boolean;
+    cached: number;
+    last_ok: string | null;
+    last_error: string | null;
+    calls: number;
+    tokens: number;
+    last_top_similarity?: number[];
+    last_matches?: number;
+  };
+  answers: Record<ChatbotOutcome, number> & { questions: number };
+  latency_ms: {
+    count: number;
+    avg: number | null;
+    p50: number | null;
+    p95: number | null;
+    max: number | null;
+  };
+  daily: ChatbotDay[];
+}
+
+export interface ChatbotStatus {
+  configured: boolean;
+  reachable: boolean;
+  error: string | null;
+  stats: ChatbotStats | null;
+}
