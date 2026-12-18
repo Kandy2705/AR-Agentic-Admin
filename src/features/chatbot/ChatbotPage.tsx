@@ -13,7 +13,7 @@ import { StatCard } from '@/components/ui/StatCard';
 import { EmptyState, QueryView } from '@/components/ui/states';
 import { useI18n } from '@/i18n/context';
 import { cn } from '@/lib/cn';
-import type { ChatbotDay, ChatbotStats } from '@/types/api';
+import { CHATBOT_OUTCOMES, type ChatbotDay, type ChatbotStats } from '@/types/api';
 import { shortDay } from '@/features/statistics/api';
 import { asNumber, seconds, useChatbotStatus } from './api';
 
@@ -127,6 +127,7 @@ function ChatbotView({ stats }: { stats: ChatbotStats }) {
     model: t('Language model (Groq)'),
     bm25: t('BM25 match (fallback)'),
     guide: t('Guide text (no data found)'),
+    navigation: t('Directions (button in the app)'),
     error: t('Service error'),
   } as const;
 
@@ -136,6 +137,12 @@ function ChatbotView({ stats }: { stats: ChatbotStats }) {
     { header: t('By the model'), className: 'text-right', cell: (d) => formatNumber(d.model) },
     { header: t('By BM25'), className: 'text-right', cell: (d) => formatNumber(d.bm25) },
     { header: t('Guide text'), className: 'text-right', cell: (d) => formatNumber(d.guide) },
+    // A service started before directions were added sends no such count.
+    {
+      header: t('Directions'),
+      className: 'text-right',
+      cell: (d) => formatNumber(d.navigation ?? 0),
+    },
     { header: t('Groq tokens'), className: 'text-right', cell: (d) => formatNumber(d.llm_tokens) },
     {
       header: t('Jina tokens'),
@@ -295,9 +302,9 @@ function ChatbotView({ stats }: { stats: ChatbotStats }) {
               <BarList
                 title={t('Who wrote the replies')}
                 valueLabel={t('Replies')}
-                items={(['model', 'bm25', 'guide', 'error'] as const).map((key) => ({
+                items={CHATBOT_OUTCOMES.map((key) => ({
                   label: outcomeLabels[key],
-                  value: answers[key],
+                  value: answers[key] ?? 0,
                 }))}
               />
             )}

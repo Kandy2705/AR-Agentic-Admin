@@ -565,8 +565,11 @@ export interface AreaAssignmentInput {
 
 // ---- Assistant monitor (GET /admin/chatbot/status) -------------------------------------
 
-/** Who wrote a reply: the language model, BM25 (fallback), the guide text, or the service failed. */
-export const CHATBOT_OUTCOMES = ['model', 'bm25', 'guide', 'error'] as const;
+/**
+ * Who wrote a reply: the language model, BM25 (fallback), the guide text, the directions rule ("chỉ đường tới …",
+ * answered with a button in the app), or the service failed.
+ */
+export const CHATBOT_OUTCOMES = ['model', 'bm25', 'guide', 'navigation', 'error'] as const;
 export type ChatbotOutcome = (typeof CHATBOT_OUTCOMES)[number];
 
 /** Groq rate-limit headers of the latest call: requests per day and tokens per minute. */

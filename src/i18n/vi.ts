@@ -708,6 +708,8 @@ export const vi: Record<string, string> = {
   'Groq tokens': 'Token Groq',
   'Groq tokens left this minute': 'Token Groq còn lại trong phút',
   'Guide text': 'Câu hướng dẫn',
+  Directions: 'Chỉ đường',
+  'Directions (button in the app)': 'Chỉ đường (nút trong ứng dụng)',
   'Guide text (no data found)': 'Câu hướng dẫn (không tìm thấy dữ liệu)',
   'Items with a vector': 'Mục đã có vector',
   'Jina tokens': 'Token Jina',
