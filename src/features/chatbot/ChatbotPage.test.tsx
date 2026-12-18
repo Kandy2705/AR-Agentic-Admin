@@ -49,8 +49,8 @@ describe('Assistant monitor page', () => {
     expect(
       within(card('Groq tokens left this minute')).getByText('7,400 / 8,000'),
     ).toBeInTheDocument();
-    expect(within(card('Questions answered')).getByText('40')).toBeInTheDocument();
-    expect(within(card('Questions answered')).getByText('25 today')).toBeInTheDocument();
+    expect(within(card('Questions answered')).getByText('44')).toBeInTheDocument();
+    expect(within(card('Questions answered')).getByText('28 today')).toBeInTheDocument();
     expect(within(card('Reply time (average)')).getByText('1.5 s')).toBeInTheDocument();
 
     const groq = screen.getByRole('region', { name: 'Groq · openai/gpt-oss-120b' });
@@ -59,9 +59,9 @@ describe('Assistant monitor page', () => {
     const jina = screen.getByRole('region', { name: 'Jina · jina-embeddings-v3' });
     expect(within(jina).getByText('58 / 58')).toBeInTheDocument();
 
-    expect(screen.getByRole('figure', { name: 'Who wrote the replies' })).toHaveTextContent(
-      'Language model (Groq)',
-    );
+    const outcomes = screen.getByRole('figure', { name: 'Who wrote the replies' });
+    expect(outcomes).toHaveTextContent('Language model (Groq)');
+    expect(outcomes).toHaveTextContent('Directions (button in the app)');
     expect(screen.getAllByRole('table', { name: 'Questions by day' }).at(-1)).toHaveTextContent(
       '18/12',
     );
